@@ -27,7 +27,7 @@ function buildMenus(tabs) {
 
 let lastRefresh = 0;
 async function refreshTabs(force = false) {
-  if (!force && Date.now() - lastRefresh < 60000) return;
+  if (!force && Date.now() - lastRefresh < 10000) return;
   lastRefresh = Date.now();
   const stored = (await chrome.storage.local.get(["tabs"])).tabs || [];
   let tabs = stored;
@@ -45,6 +45,8 @@ async function refreshTabs(force = false) {
 chrome.runtime.onInstalled.addListener(async () => { buildMenus((await chrome.storage.local.get(["tabs"])).tabs || []); refreshTabs(true); });
 chrome.runtime.onStartup.addListener(async () => { buildMenus((await chrome.storage.local.get(["tabs"])).tabs || []); refreshTabs(true); });
 chrome.tabs.onActivated.addListener(() => { refreshTabs(); });
+chrome.tabs.onUpdated.addListener((_id, info) => { if (info.status === "complete") refreshTabs(); });
+chrome.windows.onFocusChanged.addListener(() => { refreshTabs(); });
 
 // Ask for a new tableau name inside the page (the service worker has no UI of its own).
 function askName() { const v = prompt("Nom du nouveau tableau Wiki Inspi"); return v ? String(v).trim().slice(0, 60) : ""; }
