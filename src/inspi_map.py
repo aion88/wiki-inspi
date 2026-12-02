@@ -27,6 +27,7 @@ FIELDS = {  # field -> weight in the similarity
     "movement": 2.5,
     "mood": 2.0,
     "technique": 2.0,
+    "visual_devices": 2.0,
     "tags": 1.5,
     "suggested_mocs": 1.5,
     "pinterest_board": 1.0,
@@ -240,6 +241,8 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
                 "b": str(fm.get("pinterest_board") or ""),
                 "s": _list(fm.get("style"))[:3],
                 "m": _list(fm.get("mood"))[:3],
+                "v": _list(fm.get("visual_devices"))[:3],
+                "vr": str(fm.get("device_reading") or ""),
                 "src": str(fm.get("source_url") or ""),
                 "o": "obsidian://open?vault="
                 + _q(vault_name)
