@@ -7,7 +7,8 @@ no CORS headers are ever sent). Files served: the map folder and the vault's _at
 Writes: Moodboards/<safe name>.excalidraw.md (new, or appended after a backup in
 ~/.local/state/wiki-inspi/board-backups/); /delete moves Library/ or Inbox/ notes, and images
 nothing else uses, to <vault>/.trash/wiki-inspi/<batch>/ (logged in .wiki-inspi/deletions.jsonl);
-/restore moves a batch back without overwriting.
+/restore moves a batch back without overwriting; /tableaux sets a note's `tableaux:` list (or creates
+an empty tableau) via inspi_tableaux.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import inspi_board_add as BA  # noqa: E402
 import inspi_saved as SV  # noqa: E402
+import inspi_tableaux as TB  # noqa: E402
 import inspilib as L  # noqa: E402
 
 VAULT = Path(os.environ.get("INSPI_VAULT", str(L.VAULT)))
@@ -221,7 +223,7 @@ class H(BaseHTTPRequestHandler):
         if not (self.headers.get("Content-Type") or "").startswith("application/json"):
             return self._send(415, b"json only")
         route = urllib.parse.urlsplit(self.path).path
-        if route not in ("/board", "/delete", "/restore", "/saved"):
+        if route not in ("/board", "/delete", "/restore", "/saved", "/tableaux"):
             return self._send(404, b"not found")
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -235,6 +237,20 @@ class H(BaseHTTPRequestHandler):
             return self._send(
                 400, json.dumps({"error": str(e)}).encode(), "application/json"
             )
+        if route == "/tableaux":
+            try:
+                with SV.write_lock(VAULT):
+                    if req.get("create") is not None:
+                        name = TB.clean_name(req.get("create"))
+                        if not name:
+                            raise ValueError("empty name")
+                        res = {"all": TB.remember(VAULT, [name]), "created": name}
+                    else:
+                        res = {"tableaux": TB.set_note(VAULT, str(req.get("note") or ""), req.get("tableaux") or [])}
+                        res["all"] = TB.all_names(VAULT)
+            except (ValueError, TypeError, OSError) as e:
+                return self._send(400, json.dumps({"error": str(e)}).encode(), "application/json")
+            return self._send(200, json.dumps(res, ensure_ascii=False).encode(), "application/json")
         if route == "/saved":
             try:
                 lst = SV.remove(VAULT, str(req.get("name") or "")) if req.get("delete") else SV.put(VAULT, req)
