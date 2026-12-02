@@ -133,3 +133,22 @@ def test_validate_cli(enrich, vault, good_json, tmp_path, monkeypatch, capsys):
     assert enrich.main() == 1
     n.write_text(good_note(enrich, good_json))
     assert enrich.main() == 0
+
+
+def test_page_capture_keeps_page_as_source(enrich, vault, good_json):
+    """Extension page captures and inline images arrive with source_url "(inline image)"."""
+    e = enrich._enrichment_from_json(good_json)
+    stub = {"source_url": "(inline image)", "page_url": "https://site.test/home", "captured": "2026-12-02", "ingest_source": "extension"}
+    text = enrich.render_note(e, stub, "_attachments/a.jpg")
+    fm = text.split("---")[1]
+    assert 'source_url: "https://site.test/home"' in fm
+    assert 'page_url: "https://site.test/home"' in fm
+    assert "- https://site.test/home" in text
+    assert enrich.validate_note_text(text) == []
+
+
+def test_image_capture_keeps_both_image_and_page(enrich, vault, good_json):
+    e = enrich._enrichment_from_json(good_json)
+    stub = {"source_url": "https://cdn.test/img.jpg", "page_url": "https://site.test/article", "captured": "2026-12-02"}
+    fm = enrich.render_note(e, stub, "_attachments/a.jpg").split("---")[1]
+    assert 'source_url: "https://cdn.test/img.jpg"' in fm and 'page_url: "https://site.test/article"' in fm

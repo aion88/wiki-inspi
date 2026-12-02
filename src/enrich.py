@@ -1135,7 +1135,7 @@ def _v2_lines(
     ]
 
 
-PASSTHROUGH_KEYS = ("projet",)  # set by `inspi import --projet`
+PASSTHROUGH_KEYS = ("projet", "page_url")  # projet: `inspi import --projet`; page_url: extension captures
 
 
 def _passthrough_lines(stub_meta: dict[str, Any]) -> list[str]:
@@ -1158,6 +1158,9 @@ def render_note(
     for cand in e.candidate_mocs:
         suggested.append(f'"[[{cand["name"]}]]"')
     source_url = stub_meta.get("source_url", "") or stub_meta.get("source", "")
+    if not str(source_url).startswith(("http://", "https://")):
+        # inline image or page capture: the page it was taken on is the only source there is
+        source_url = stub_meta.get("page_url", "") or source_url
     ingest_source = stub_meta.get("ingest_source", "inbox")
     max_conf = max((c.get("confidence", 0.0) for c in e.candidate_mocs), default=0.0)
     # author: page metadata ONLY. The model never writes it.
