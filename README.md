@@ -98,7 +98,11 @@ inspi board "ferrofluid" --name ferrofluid     # writes Moodboards/ferrofluid.ex
 inspi open                                     # open the hub note in Obsidian
 inspi map                                      # rebuild the gallery page and open it in the browser
 inspi doctor                                   # check every link, print the fix for what is missing
+inspi import refs.json --projet acme           # queue web references in Inbox/ (the enricher classifies them)
+inspi search --projet acme                     # everything imported for that project
 ```
+
+`inspi import` takes a JSON list (a file, or `-` for stdin) of `{"source_url", "image_url", "title", "author", "site"}` objects; `source_url` (or `page_url`) or `image_url` is required. Each item becomes an Inbox stub with `ingest_source: import`; with `--projet` the note keeps a `projet:` field through classification, so a saved search or `inspi board --projet acme` gathers one project's research. Items already in Inbox/ or Library/ (same image or page URL) are skipped, nothing is ever overwritten, and nothing is downloaded at import time: the enricher fetches the image (or the page's og:image) on its next pass. `--dry-run` shows what would be created.
 
 `--color` takes a hex or a name and ranks by perceptual distance to each note's palette. Free text also matches the text read inside the pictures (see the gallery section) once `inspi map` has read them. Other filters: `--technique --author --domain --use-for`. Reclassify old notes with `python3 src/enrich.py --reenrich-all` (use `~/.local/share/wiki-inspi/venv/bin/python` instead if `install.sh` created that venv); check one note with `--validate NOTE.md`.
 
