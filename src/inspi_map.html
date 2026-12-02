@@ -89,9 +89,9 @@ canvas.drag{cursor:grabbing}
 :root{--bg:#0a0a0b;--panel:#141416;--ink:#f5f5f7;--mute:#86868b;--line:rgba(255,255,255,.08);--acc:#f5f5f7;--glass:rgba(22,22,24,.72)}
 html,body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
 header{gap:18px;padding:14px 28px;background:rgba(10,10,11,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:none}
-h1{font:600 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:-.02em;margin-right:6px}
+h1{font:500 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:-.02em;margin-right:6px}
 .tabs{display:flex;gap:2px}
-.tabs button{background:none;border:none;color:var(--mute);padding:6px 10px;border-radius:8px;font-weight:500}
+.tabs button{background:none;border:none;color:var(--mute);padding:6px 10px;border-radius:8px;font-weight:400}
 .tabs button:hover{color:var(--ink)}
 .tabs button.on{background:none;color:var(--ink)}
 input[type=search]{max-width:420px;background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:10px;padding:8px 12px;transition:border-color .15s,background .15s}
@@ -100,11 +100,11 @@ input[type=search]::placeholder{color:var(--mute)}
 .count{font-variant-numeric:tabular-nums;font-size:12px}
 #sort{background:none;border:none;color:var(--mute);padding:6px 4px;cursor:pointer}
 #sort:hover{color:var(--ink)}
-#fbtn{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 14px;font-weight:500}
+#fbtn{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 14px;font-weight:400}
 #fbtn:hover{border-color:rgba(255,255,255,.2)}
 #fams{gap:4px;padding:2px 28px 14px;border-bottom:none;scrollbar-width:none}
 #fams::-webkit-scrollbar{display:none}
-.chip{background:none;border:1px solid transparent;color:var(--mute);padding:5px 10px;font-size:12px;font-weight:500;transition:color .15s,background .15s}
+.chip{background:none;border:1px solid transparent;color:var(--mute);padding:5px 10px;font-size:12px;font-weight:400;transition:color .15s,background .15s}
 .chip:hover{color:var(--ink)}
 .chip.on{background:rgba(255,255,255,.1);color:var(--ink)}
 .chip i{font-variant-numeric:tabular-nums;color:inherit;opacity:.5}
@@ -115,7 +115,7 @@ input[type=search]::placeholder{color:var(--mute)}
 #wall{columns:5 280px;column-gap:8px;padding:4px 28px 120px}
 .card{margin:0 0 8px;border-radius:4px;background:#111113}
 .card img{transition:opacity .2s}
-.card span{padding:28px 12px 10px;font-size:12px;font-weight:500;letter-spacing:-.005em;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.card span{padding:28px 12px 10px;font-size:12px;font-weight:400;letter-spacing:-.005em;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 .card .pick,.card .del{width:28px;height:28px;border:none;background:rgba(20,20,22,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:15px;line-height:28px;top:8px}
 .card .pick{left:8px}.card .del{right:8px}
 .card .del:hover{background:#ff453a}
@@ -124,7 +124,7 @@ input[type=search]::placeholder{color:var(--mute)}
 #side{width:min(clamp(400px,42vw,760px),100%);background:rgba(16,16,18,.92);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-left:1px solid var(--line);padding:56px 32px 40px}
 #side img{border-radius:6px;background:#000;max-height:62vh}
 #close{top:14px!important;right:16px!important;width:32px;height:32px;border-radius:50%!important;background:rgba(255,255,255,.08)!important;color:var(--ink)!important;font-size:16px!important;padding:0!important}
-#side h2{font:600 22px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:-.022em;margin:24px 0 18px}
+#side h2{font:500 21px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:-.022em;margin:24px 0 18px}
 #side .pal{display:flex;gap:6px;margin:0 0 20px}
 #side .pal span{width:28px;height:28px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:copy;position:relative}
 #side .pal span:hover::after{content:attr(data-hex);position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mute);white-space:nowrap}
@@ -134,13 +134,13 @@ input[type=search]::placeholder{color:var(--mute)}
 #side dd.read{color:#d1d1d6;line-height:1.5}
 #side dd.quote{color:var(--mute);font-style:italic}
 #side .row{gap:8px;margin-top:28px}
-#side a,#side button{background:rgba(255,255,255,.07);border:none;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:500;color:var(--ink);transition:background .15s}
+#side a,#side button{background:rgba(255,255,255,.07);border:none;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:400;color:var(--ink);transition:background .15s}
 #side a:hover,#side button:hover{background:rgba(255,255,255,.14)}
 #side #sPick{background:var(--ink);color:#000}
 #side #sDel{color:#ff6961}
 #bar{background:var(--glass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border:1px solid var(--line);border-radius:16px;padding:10px 12px;bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 #bar input,#bar select{background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:10px;padding:8px 10px}
-#bar button{background:var(--ink);color:#000;border-radius:999px;padding:8px 16px;font-weight:600}
+#bar button{background:var(--ink);color:#000;border-radius:999px;padding:8px 16px;font-weight:500}
 #bar button.alt{background:rgba(255,255,255,.08);color:var(--ink);border:none}
 #bar a{color:var(--ink)}
 #toast{background:var(--glass);color:var(--ink);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:999px;padding:10px 16px;top:76px}
@@ -151,6 +151,11 @@ input[type=search]::placeholder{color:var(--mute)}
 #hint{left:28px;bottom:20px}
 #lb{background:rgba(0,0,0,.96)}
 #lb img{box-shadow:none;border-radius:4px}
+#wall{transition:margin-right .2s}
+body:has(#side.open) #wall,body:has(#side.open) #simbar{margin-right:min(clamp(400px,42vw,760px),100%)}
+body:has(#side.open) #bar{left:calc((100% - min(clamp(400px,42vw,760px),100%)) / 2)}
+#side .nav{position:absolute;top:14px;left:20px;display:flex;gap:6px}
+#side .nav button{width:32px;height:32px;padding:0;border-radius:50%;font-size:15px;line-height:32px}
 @media (max-width:700px){header,#fams,#wall,#filters,#simbar{padding-left:14px;padding-right:14px}}
 </style>
 </head>
@@ -416,7 +421,7 @@ function chips() {
 let shown = [], drawn = 0;
 const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) more(); }, { rootMargin: "1200px" });
 function card(it) {
-  const c = document.createElement("div"); c.className = "card";
+  const c = document.createElement("div"); c.className = "card"; c.dataset.i = it.i;
   c.innerHTML = `<button class="pick" title="Ajouter au moodboard">+</button><button class="del" title="Supprimer (corbeille du vault)">×</button><img loading="lazy" src="${esc(it.img)}" alt=""><span></span>`;
   c.querySelector("span").textContent = it.t;
   if (picked.has(it.i)) c.classList.add("sel");
@@ -558,8 +563,27 @@ function openSide(it) {
   $("sSim").onclick = () => { $("side").classList.remove("open"); showSimilar([it.i], "px"); };
   $("sTag").onclick = () => { $("side").classList.remove("open"); showSimilar([it.i], "tag"); };
   if (f) $("sFam").onclick = () => { fam = f.id; render(); if (mode === "graph") focusFam(f.id); };
+  sideIt = it;
+  const nav = document.createElement("div"); nav.className = "nav";
+  nav.innerHTML = '<button title="Précédente (←)">‹</button><button title="Suivante (→)">›</button>';
+  nav.children[0].onclick = () => stepSide(-1); nav.children[1].onclick = () => stepSide(1);
+  body.prepend(nav);
   $("side").classList.add("open");
+  const c = document.querySelector(`.card[data-i="${it.i}"]`); if (c) c.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
+let sideIt = null;
+function stepSide(d) {
+  if (!sideIt || !shown || !shown.length) return;
+  const k = shown.findIndex(x => x.i === sideIt.i);
+  const n = shown[(k + d + shown.length) % shown.length];
+  if (n) { if (shown.indexOf(n) >= drawn) more(); openSide(n); }
+}
+document.addEventListener("keydown", e => {
+  if (!$("side").classList.contains("open") || lb.classList.contains("open") || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); stepSide(1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); stepSide(-1); }
+  else if (e.key === "Escape") $("side").classList.remove("open");
+});
 $("close").onclick = () => $("side").classList.remove("open");
 
 /* ---------- full-size view ---------- */
