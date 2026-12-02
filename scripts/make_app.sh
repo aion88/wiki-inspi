@@ -1,5 +1,6 @@
 #!/bin/bash
-# make_app.sh: build "Wiki Inspi.app", an icon that opens the gallery in the default browser.
+# make_app.sh: build "Wiki Inspi.app", an icon that opens the gallery in the default browser,
+# or brings back the tab already showing it (Chrome, Brave, Safari).
 # The app only starts the local gallery server (launchd) if it is not answering, then opens it.
 #
 # Usage: scripts/make_app.sh [--dest DIR] [--label LAUNCHD_LABEL] [--url URL]
@@ -62,7 +63,56 @@ if ! up; then
     || launchctl bootstrap "gui/\$(id -u)" "\$HOME/Library/LaunchAgents/\$LABEL.plist" 2>/dev/null
   for _ in \$(seq 1 20); do up && break; sleep 0.5; done
 fi
-if up; then open "\$URL"
+# Bring back a tab already showing the gallery (Chrome, Brave, Safari) instead of opening a new one.
+# macOS asks once for permission to control the browser; if refused, a new tab opens as before.
+focus_tab() {
+  local app="\$1" kind="\$2"
+  [ -d "/Applications/\$app.app" ] || [ -d "\$HOME/Applications/\$app.app" ] || return 1
+  pgrep -xq "\$app" 2>/dev/null || pgrep -fq "/\$app.app/" 2>/dev/null || return 1
+  if [ "\$kind" = safari ]; then
+    osascript - "\$URL" "\$app" <<'OSA' 2>/dev/null | grep -q ok
+on run argv
+  set u to item 1 of argv
+  tell application "Safari"
+    repeat with w in windows
+      repeat with t in tabs of w
+        if URL of t starts with u then
+          set current tab of w to t
+          set index of w to 1
+          activate
+          return "ok"
+        end if
+      end repeat
+    end repeat
+  end tell
+  return "no"
+end run
+OSA
+  else
+    osascript - "\$URL" "\$app" <<OSA 2>/dev/null | grep -q ok
+on run argv
+  set u to item 1 of argv
+  tell application "\$app"
+    repeat with w in windows
+      set i to 0
+      repeat with t in tabs of w
+        set i to i + 1
+        if URL of t starts with u then
+          set active tab index of w to i
+          set index of w to 1
+          activate
+          return "ok"
+        end if
+      end repeat
+    end repeat
+  end tell
+  return "no"
+end run
+OSA
+  fi
+}
+if up; then
+  focus_tab "Google Chrome" chromium || focus_tab "Brave Browser" chromium || focus_tab "Safari" safari || open "\$URL"
 else osascript -e 'display notification "the gallery server does not answer: run inspi doctor" with title "Wiki Inspi"'
 fi
 LAUNCH
