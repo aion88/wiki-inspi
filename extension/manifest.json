@@ -31,7 +31,7 @@
         "default": "Alt+Shift+S",
         "mac": "Alt+Shift+S"
       },
-      "description": "Capturer la page visible dans Wiki Inspi"
+      "description": "Capture d'écran de la page dans Wiki Inspi"
     }
   }
 }
