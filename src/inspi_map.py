@@ -198,6 +198,16 @@ def thumb(src: Path, out_dir: Path) -> str | None:
     return f"thumbs/{dest.name}"
 
 
+def thumb_size(path: Path) -> list[int]:
+    from PIL import Image
+
+    try:
+        with Image.open(path) as im:
+            return [im.width, im.height]
+    except Exception:
+        return [1, 1]
+
+
 def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
     out = vault / ".wiki-inspi" / "map"
     (out / "thumbs").mkdir(parents=True, exist_ok=True)
@@ -293,7 +303,13 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
         for t in it.get("tb", []):
             if t.casefold() not in {x.casefold() for x in tabs}:
                 tabs.append(t)
-    data = {"items": items, "edges": edges, "families": families, "dups": dup_groups(items, paths), "tableaux": tabs}
+    for it in items:  # thumbnail proportions, for the Taxonomie view (no layout jump while images load)
+        it["wh"] = thumb_size(out / it["img"])
+    try:
+        devices = json.loads(Path(__file__).with_name("devices.json").read_text(encoding="utf-8"))["families"]
+    except (OSError, ValueError, KeyError):
+        devices = []
+    data = {"items": items, "edges": edges, "families": families, "dups": dup_groups(items, paths), "tableaux": tabs, "devices": devices}
     with SV.write_lock(vault):
         tmp = out / "data.js.tmp"  # swapped in whole: a reader never sees half a file
         tmp.write_text("window.INSPI=" + json.dumps(data, ensure_ascii=False) + ";")
@@ -302,6 +318,7 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
             (Path(__file__).with_name("inspi_map.html")).read_text()
         )
         (out / "inspi_filter.js").write_text(Path(__file__).with_name("inspi_filter.js").read_text())
+        (out / "inspi_taxo.js").write_text(Path(__file__).with_name("inspi_taxo.js").read_text())
         fam_labels = {f["id"]: f["label"] for f in families}
         try:
             SV.fill_boards(vault, items, fam_labels, {n["rel"]: n for n in all_notes}, log=True)

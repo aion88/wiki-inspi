@@ -1,0 +1,36 @@
+{
+  "families": [
+    {"id": "associer", "label": "Associer", "color": "#ff9f0a", "devices": [
+      {"id": "form-substitution", "label": "Substitution de forme", "def": "Un objet prend la place d'un autre de forme proche : la forme porte le message."},
+      {"id": "visual-metaphor", "label": "Métaphore visuelle", "def": "Une image en représente une autre pour transférer une qualité (solidité, vitesse, douceur)."},
+      {"id": "contextual-metaphor", "label": "Métaphore de contexte", "def": "Le produit est placé dans un décor qui lui prête son sens."},
+      {"id": "semantic-compounding", "label": "Fusion de sens", "def": "Deux objets fusionnés en un seul pour créer une idée nouvelle."},
+      {"id": "juxtaposition", "label": "Juxtaposition", "def": "Deux éléments côte à côte pour qu'on les compare ou qu'on les relie."},
+      {"id": "visual-pun", "label": "Jeu de mots visuel", "def": "Un double sens entre ce qu'on voit et ce qu'on lit."}
+    ]},
+    {"id": "contraster", "label": "Contraster", "color": "#ff375f", "devices": [
+      {"id": "pop-out", "label": "Élément qui ressort", "def": "Un seul élément diffère de tous les autres et capte le regard."},
+      {"id": "color-isolation", "label": "Isolement par la couleur", "def": "Une seule couleur vive dans un ensemble neutre désigne ce qui compte."},
+      {"id": "before-after", "label": "Avant / après", "def": "Deux états montrés pour rendre visible une transformation."}
+    ]},
+    {"id": "cadrer", "label": "Cadrer", "color": "#64d2ff", "devices": [
+      {"id": "scale-shift", "label": "Changement d'échelle", "def": "Un objet montré trop grand ou trop petit pour son contexte."},
+      {"id": "exaggeration", "label": "Exagération", "def": "Une caractéristique poussée à l'extrême pour la rendre évidente."},
+      {"id": "cropping-tension", "label": "Recadrage tendu", "def": "Un cadrage serré ou coupé qui crée de la tension et fait compléter l'image."},
+      {"id": "negative-space", "label": "Espace négatif", "def": "Le vide autour ou entre les formes dessine une seconde image ou isole le sujet."}
+    ]},
+    {"id": "rythmer", "label": "Rythmer", "color": "#bf5af2", "devices": [
+      {"id": "repetition", "label": "Répétition", "def": "Le même élément répété volontairement pour créer un rythme ou un motif qui porte l'idée."},
+      {"id": "pattern-break", "label": "Rupture de motif", "def": "Un motif régulier interrompu par une exception qui porte le message."}
+    ]},
+    {"id": "reduire", "label": "Réduire", "color": "#30d158", "devices": [
+      {"id": "symbol-reduction", "label": "Réduction au symbole", "def": "Une idée résumée en un signe simple, presque un pictogramme."},
+      {"id": "silhouette", "label": "Silhouette", "def": "Une forme reconnaissable à son seul contour."},
+      {"id": "type-as-image", "label": "Typo qui fait image", "def": "Les lettres deviennent l'image : leur forme, leur taille ou leur place porte le sens."}
+    ]},
+    {"id": "incarner", "label": "Incarner", "color": "#ffd60a", "devices": [
+      {"id": "product-as-hero", "label": "Produit héros", "def": "Le produit ou l'interface occupe le centre, montré comme la réponse."},
+      {"id": "human-gaze", "label": "Regard humain", "def": "Un visage ou un regard crée le lien avec le spectateur ou dirige son attention."}
+    ]}
+  ]
+}
