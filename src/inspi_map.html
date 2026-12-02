@@ -86,7 +86,7 @@ canvas.drag{cursor:grabbing}
 <header>
   <h1>Wiki Inspi</h1>
   <div class="tabs"><button id="tWall" class="on">Mur</button> <button id="tGraph">Familles</button></div>
-  <input id="q" type="search" placeholder="Chercher : titre, style, ambiance, tableau, texte dans l'image">
+  <input id="q" type="search" placeholder="Chercher : titre, style, ambiance, procédé, tableau, texte dans l'image">
   <span class="count" id="count"></span>
   <select id="sort" title="Trier"><option value="new">Plus récentes</option><option value="old">Plus anciennes</option><option value="color">Par couleur</option><option value="title">Par titre</option><option value="board">Par tableau</option><option value="fam">Par famille</option></select>
   <button id="fbtn" class="chip">Filtres</button>
@@ -111,7 +111,7 @@ const EN_EXACT = {
   "Les images pas encore classées n'ont pas de couleur : elles sortent de ce filtre.": "Images not classified yet have no color: this filter leaves them out.",
   "Enregistrer cette recherche": "Save this search", "nom de la recherche": "search name", "Tableau qui se remplit tout seul": "Board that fills itself",
   "Enregistrer": "Save", "Recherches :": "Searches:", "Retirer cette recherche": "Remove this search", "Recherche enregistrée": "Search saved",
-  "Chercher : titre, style, ambiance, tableau, texte dans l'image": "Search: title, style, mood, board, text in the picture", "Nouveau moodboard": "New moodboard", "Créer le moodboard": "Create moodboard",
+  "Chercher : titre, style, ambiance, procédé, tableau, texte dans l'image": "Search: title, style, mood, device, board, text in the picture", "Nouveau moodboard": "New moodboard", "Créer le moodboard": "Create moodboard",
   "Ajouter": "Add", "Vider la sélection": "Clear selection", "Tout sélectionner": "Select all", "Retour au mur": "Back to the wall",
   "Annuler": "Undo", "Supprimer": "Delete", "Ouvrir dans Obsidian": "Open in Obsidian", "Retirer du moodboard": "Remove from moodboard",
   "Ajouter au moodboard": "Add to moodboard", "Effacer les filtres": "Clear filters", "Toutes": "All", "Doublons": "Duplicates",
@@ -146,7 +146,7 @@ const EN_RE = [
   [/^Mettre (\d+) copies identiques à la corbeille du vault \? \(réversible\)$/, "Move $1 identical copies to the vault trash? (reversible)"],
   [/^Identiques · (\d+) images$/, "Identical · $1 images"], [/^Très proches, à vérifier · (\d+) images$/, "Very close, check first · $1 images"],
   [/^Famille : (.*)$/, "Family: $1"], [/^Ajouter à : (.*)$/, "Add to: $1"], [/^Style : (.*)$/, "Style: $1"],
-  [/^Ambiance : (.*)$/, "Mood: $1"], [/^Tableau : (.*)$/, "Board: $1"], [/^(\d+) ajoutée\(s\)$/, "$1 added"],
+  [/^Ambiance : (.*)$/, "Mood: $1"], [/^Procédés : (.*)$/, "Visual devices: $1"], [/^Tableau : (.*)$/, "Board: $1"], [/^(\d+) ajoutée\(s\)$/, "$1 added"],
   [/^, (\d+) déjà dedans$/, ", $1 already in"], [/^Échec : un moodboard de ce nom existe déjà.*$/, "Failed: a moodboard with this name already exists: use Add to, or pick another name"], [/^Échec : (.*)$/, "Failed: $1"],
 ];
 function tr(t) {
@@ -470,13 +470,15 @@ function openSide(it) {
   const body = $("sideBody");
   body.innerHTML = `<img src="${esc(it.full)}"><h2></h2>
     <div class="meta">${it.c ? `<span class="sw" style="background:${esc(it.c)}"></span>${esc(it.c)}` : ""}</div>
-    <div class="meta" id="sStyle"></div><div class="meta" id="sMood"></div><div class="meta" id="sBoard"></div><div class="meta" id="sTxt"></div>
+    <div class="meta" id="sStyle"></div><div class="meta" id="sMood"></div><div class="meta" id="sDev"></div><div class="meta" id="sDevR"></div><div class="meta" id="sBoard"></div><div class="meta" id="sTxt"></div>
     <div class="row"><a href="${esc(it.o)}">Ouvrir dans Obsidian</a>${/^https?:/.test(it.src) ? `<a href="${esc(it.src)}" target="_blank" rel="noopener">Source</a>` : ""}
     ${f ? `<button id="sFam">Famille : ${esc(f.label)}</button>` : ""}<button id="sPick"></button><button id="sSim">Plus comme ça</button><button id="sTag">Même style</button><button id="sDel">Supprimer</button></div>`;
   const im = body.querySelector("img"); im.onerror = () => { im.onerror = null; im.src = it.img; };
   body.querySelector("h2").textContent = it.t;
   $("sStyle").textContent = it.s.length ? "Style : " + it.s.join(", ") : "";
   $("sMood").textContent = it.m.length ? "Ambiance : " + it.m.join(", ") : "";
+  $("sDev").textContent = (it.v || []).length ? "Procédés : " + it.v.join(", ") : "";
+  $("sDevR").textContent = it.vr ? "→ " + it.vr : "";
   $("sBoard").textContent = it.b ? "Tableau : " + it.b : "";
   $("sTxt").textContent = it.txt ? "« " + it.txt.slice(0, 200) + (it.txt.length > 200 ? "… »" : " »") : "";
   const sp = $("sPick"), upd = () => sp.textContent = picked.has(it.i) ? "Retirer du moodboard" : "Ajouter au moodboard";

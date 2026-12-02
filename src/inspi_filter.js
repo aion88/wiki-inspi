@@ -19,7 +19,7 @@
   }
   function hay(it, famLabel) {
     const fv = it.fa ? Object.values(it.fa).flat().join(" ") : "";
-    return [it.t, it.b, (it.s || []).join(" "), (it.m || []).join(" "), fv, famLabel || "", it.txt || ""].join(" ").toLowerCase();
+    return [it.t, it.b, (it.s || []).join(" "), (it.m || []).join(" "), (it.v || []).join(" "), it.vr || "", fv, famLabel || "", it.txt || ""].join(" ").toLowerCase();
   }
   function queryOk(it, q, famLabel) {
     q = String(q || "").trim().toLowerCase(); if (!q) return true;
