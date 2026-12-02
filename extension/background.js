@@ -12,10 +12,10 @@ function buildMenus(tabs) {
   menuTabs = tabs.slice(0, 40);
   chrome.contextMenus.removeAll(() => {
     const mk = (o) => chrome.contextMenus.create(o, () => void chrome.runtime.lastError);
-    mk({ id: MENU_ID, title: "Send to Wiki Inspi", contexts: ["image"] });
-    mk({ id: IMG_TAB, title: "Envoyer l'image dans un tableau", contexts: ["image"] });
-    mk({ id: PAGE_MENU_ID, title: "Capturer cette page dans Wiki Inspi", contexts: ["all"] });
-    mk({ id: PAGE_TAB, title: "Capturer la page dans un tableau", contexts: ["all"] });
+    mk({ id: MENU_ID, title: "Enregistrer cette image", contexts: ["image"] });
+    mk({ id: IMG_TAB, title: "Enregistrer cette image dans un tableau", contexts: ["image"] });
+    mk({ id: PAGE_MENU_ID, title: "Capture d'écran de la page", contexts: ["all"] });
+    mk({ id: PAGE_TAB, title: "Capture d'écran dans un tableau", contexts: ["all"] });
     for (const parent of [IMG_TAB, PAGE_TAB]) {
       const ctx = parent === IMG_TAB ? ["image"] : ["all"];
       menuTabs.forEach((t, k) => mk({ id: `${parent}::${k}`, parentId: parent, title: t, contexts: ctx }));
@@ -27,7 +27,7 @@ function buildMenus(tabs) {
 
 let lastRefresh = 0;
 async function refreshTabs(force = false) {
-  if (!force && Date.now() - lastRefresh < 60000) return;
+  if (!force && Date.now() - lastRefresh < 10000) return;
   lastRefresh = Date.now();
   const stored = (await chrome.storage.local.get(["tabs"])).tabs || [];
   let tabs = stored;
@@ -45,6 +45,8 @@ async function refreshTabs(force = false) {
 chrome.runtime.onInstalled.addListener(async () => { buildMenus((await chrome.storage.local.get(["tabs"])).tabs || []); refreshTabs(true); });
 chrome.runtime.onStartup.addListener(async () => { buildMenus((await chrome.storage.local.get(["tabs"])).tabs || []); refreshTabs(true); });
 chrome.tabs.onActivated.addListener(() => { refreshTabs(); });
+chrome.tabs.onUpdated.addListener((_id, info) => { if (info.status === "complete") refreshTabs(); });
+chrome.windows.onFocusChanged.addListener(() => { refreshTabs(); });
 
 // Ask for a new tableau name inside the page (the service worker has no UI of its own).
 function askName() { const v = prompt("Nom du nouveau tableau Wiki Inspi"); return v ? String(v).trim().slice(0, 60) : ""; }
@@ -64,7 +66,7 @@ async function chooseTab(itemId, tab) {
 function notify(ok, message) {
   chrome.notifications.create({
     type: "basic", iconUrl: "icon128.png",
-    title: ok ? "Wiki Inspi: saved" : "Wiki Inspi: failed",
+    title: ok ? "Wiki Inspi" : "Wiki Inspi : échec",
     message: String(message).slice(0, 300),
   });
 }
@@ -242,7 +244,7 @@ async function sendPage(tab, tableaux = []) {
 async function handlePageCapture(tab, tableaux = []) {
   try {
     const js = await sendPage(tab, tableaux);
-    const message = (js.status === "duplicate" ? "Déjà enregistrée" : "Page capturée") + (tableaux.length ? " → " + tableaux.join(", ") : "") + " : " + js.note;
+    const message = (js.status === "duplicate" ? "Capture déjà enregistrée" : "Capture d'écran enregistrée") + (tableaux.length ? " → " + tableaux.join(", ") : "") + " : " + js.note;
     if (tableaux.length) refreshTabs(true);
     notify(true, message);
     return { ok: true, message, result: js };
@@ -258,8 +260,8 @@ async function handleClick(info, tab, tableaux = []) {
   try {
     const js = await send(info, tab, tableaux);
     const remote = js.mode === "remote";
-    const message = (js.status === "duplicate" ? "Already saved, source added" : remote
-      ? "saved (display only, image not downloaded)" : "saved") + (tableaux.length ? " → " + tableaux.join(", ") : "") + " : " + js.note;
+    const message = (js.status === "duplicate" ? "Image déjà enregistrée, source ajoutée" : remote
+      ? "Image enregistrée (affichage seul, non téléchargée)" : "Image enregistrée") + (tableaux.length ? " → " + tableaux.join(", ") : "") + " : " + js.note;
     if (tableaux.length) refreshTabs(true);
     notify(true, message);
     return { ok: true, message, result: js };
