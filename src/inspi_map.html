@@ -84,13 +84,81 @@ canvas.drag{cursor:grabbing}
 .srow button,.crow button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
 .chip.saved{border-style:dashed}
 .chip .x{margin-left:4px;color:var(--mute);cursor:pointer}
+
+/* ===== DA « less is more » : sombre, linéale, images d'abord ===== */
+:root{--bg:#0a0a0b;--panel:#141416;--ink:#f5f5f7;--mute:#86868b;--line:rgba(255,255,255,.08);--acc:#f5f5f7;--glass:rgba(22,22,24,.72)}
+html,body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+header{gap:18px;padding:14px 28px;background:rgba(10,10,11,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:none}
+h1{font:600 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:-.02em;margin-right:6px}
+.tabs{display:flex;gap:2px}
+.tabs button{background:none;border:none;color:var(--mute);padding:6px 10px;border-radius:8px;font-weight:500}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:none;color:var(--ink)}
+input[type=search]{max-width:420px;background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:10px;padding:8px 12px;transition:border-color .15s,background .15s}
+input[type=search]:focus{outline:none;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.14)}
+input[type=search]::placeholder{color:var(--mute)}
+.count{font-variant-numeric:tabular-nums;font-size:12px}
+#sort{background:none;border:none;color:var(--mute);padding:6px 4px;cursor:pointer}
+#sort:hover{color:var(--ink)}
+#fbtn{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 14px;font-weight:500}
+#fbtn:hover{border-color:rgba(255,255,255,.2)}
+#fams{gap:4px;padding:2px 28px 14px;border-bottom:none;scrollbar-width:none}
+#fams::-webkit-scrollbar{display:none}
+.chip{background:none;border:1px solid transparent;color:var(--mute);padding:5px 10px;font-size:12px;font-weight:500;transition:color .15s,background .15s}
+.chip:hover{color:var(--ink)}
+.chip.on{background:rgba(255,255,255,.1);color:var(--ink)}
+.chip i{font-variant-numeric:tabular-nums;color:inherit;opacity:.5}
+.chip.on i{color:inherit}
+.dot{width:7px;height:7px}
+#filters{background:transparent;border-bottom:1px solid var(--line);padding:4px 28px 14px}
+.frow b{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+#wall{columns:5 280px;column-gap:8px;padding:4px 28px 120px}
+.card{margin:0 0 8px;border-radius:4px;background:#111113}
+.card img{transition:opacity .2s}
+.card span{padding:28px 12px 10px;font-size:12px;font-weight:500;letter-spacing:-.005em;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.card .pick,.card .del{width:28px;height:28px;border:none;background:rgba(20,20,22,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:15px;line-height:28px;top:8px}
+.card .pick{left:8px}.card .del{right:8px}
+.card .del:hover{background:#ff453a}
+.card.sel{outline:2px solid var(--ink);outline-offset:-2px}
+.card.sel .pick{background:var(--ink);color:#000}
+#side{width:min(clamp(400px,42vw,760px),100%);background:rgba(16,16,18,.92);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-left:1px solid var(--line);padding:56px 32px 40px}
+#side img{border-radius:6px;background:#000;max-height:62vh}
+#close{top:14px!important;right:16px!important;width:32px;height:32px;border-radius:50%!important;background:rgba(255,255,255,.08)!important;color:var(--ink)!important;font-size:16px!important;padding:0!important}
+#side h2{font:600 22px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:-.022em;margin:24px 0 18px}
+#side .pal{display:flex;gap:6px;margin:0 0 20px}
+#side .pal span{width:28px;height:28px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:copy;position:relative}
+#side .pal span:hover::after{content:attr(data-hex);position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mute);white-space:nowrap}
+#side dl{display:grid;grid-template-columns:96px 1fr;gap:10px 16px;margin:0 0 8px;font-size:13px}
+#side dt{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+#side dd{margin:0;color:var(--ink)}
+#side dd.read{color:#d1d1d6;line-height:1.5}
+#side dd.quote{color:var(--mute);font-style:italic}
+#side .row{gap:8px;margin-top:28px}
+#side a,#side button{background:rgba(255,255,255,.07);border:none;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:500;color:var(--ink);transition:background .15s}
+#side a:hover,#side button:hover{background:rgba(255,255,255,.14)}
+#side #sPick{background:var(--ink);color:#000}
+#side #sDel{color:#ff6961}
+#bar{background:var(--glass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border:1px solid var(--line);border-radius:16px;padding:10px 12px;bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#bar input,#bar select{background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:10px;padding:8px 10px}
+#bar button{background:var(--ink);color:#000;border-radius:999px;padding:8px 16px;font-weight:600}
+#bar button.alt{background:rgba(255,255,255,.08);color:var(--ink);border:none}
+#bar a{color:var(--ink)}
+#toast{background:var(--glass);color:var(--ink);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:999px;padding:10px 16px;top:76px}
+#toast button{color:#64d2ff}
+#simbar{padding:0 28px 10px}
+#simbar button,.grp .gh button,#dupall,.srow button,.crow button{background:rgba(255,255,255,.07);border:none;border-radius:999px;padding:6px 12px}
+.grp{background:#111113;border-color:var(--line);border-radius:10px}
+#hint{left:28px;bottom:20px}
+#lb{background:rgba(0,0,0,.96)}
+#lb img{box-shadow:none;border-radius:4px}
+@media (max-width:700px){header,#fams,#wall,#filters,#simbar{padding-left:14px;padding-right:14px}}
 </style>
 </head>
 <body>
 <header>
   <h1>Wiki Inspi</h1>
   <div class="tabs"><button id="tWall" class="on">Mur</button> <button id="tGraph">Familles</button></div>
-  <input id="q" type="search" placeholder="Chercher : titre, style, ambiance, procédé, tableau, texte dans l'image">
+  <input id="q" type="search" placeholder="Rechercher un style, une ambiance, un mot…" title="Chercher : titre, style, ambiance, procédé, tableau, texte dans l'image">
   <span class="count" id="count"></span>
   <select id="sort" title="Trier"><option value="new">Plus récentes</option><option value="old">Plus anciennes</option><option value="color">Par couleur</option><option value="title">Par titre</option><option value="board">Par tableau</option><option value="fam">Par famille</option></select>
   <button id="fbtn" class="chip">Filtres</button>
@@ -115,7 +183,7 @@ const EN_EXACT = {
   "Les images pas encore classées n'ont pas de couleur : elles sortent de ce filtre.": "Images not classified yet have no color: this filter leaves them out.",
   "Enregistrer cette recherche": "Save this search", "nom de la recherche": "search name", "Tableau qui se remplit tout seul": "Board that fills itself",
   "Enregistrer": "Save", "Recherches :": "Searches:", "Retirer cette recherche": "Remove this search", "Recherche enregistrée": "Search saved",
-  "Chercher : titre, style, ambiance, procédé, tableau, texte dans l'image": "Search: title, style, mood, device, board, text in the picture", "Nouveau moodboard": "New moodboard", "Créer le moodboard": "Create moodboard",
+  "Chercher : titre, style, ambiance, procédé, tableau, texte dans l'image": "Search: title, style, mood, device, board, text in the picture", "Rechercher un style, une ambiance, un mot…": "Search a style, a mood, a word…", "Palette": "Palette", "Procédés": "Devices", "Lecture": "Reading", "Texte": "Text", "Copié": "Copied", "Nouveau moodboard": "New moodboard", "Créer le moodboard": "Create moodboard",
   "Ajouter": "Add", "Vider la sélection": "Clear selection", "Tout sélectionner": "Select all", "Retour au mur": "Back to the wall",
   "Annuler": "Undo", "Supprimer": "Delete", "Ouvrir dans Obsidian": "Open in Obsidian", "Retirer du moodboard": "Remove from moodboard",
   "Ajouter au moodboard": "Add to moodboard", "Effacer les filtres": "Clear filters", "Toutes": "All", "Doublons": "Duplicates",
@@ -472,20 +540,18 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, ch => ({"&": "&amp;", "<": 
 function openSide(it) {
   const f = famById[it.f];
   const body = $("sideBody");
+  const pal = (it.pal && it.pal.length ? it.pal : (it.c ? [it.c] : [])).filter(h => /^#[0-9a-f]{6}$/i.test(h));
+  const rows = [["Style", (it.s || []).join(", ")], ["Ambiance", (it.m || []).join(", ")], ["Procédés", (it.v || []).join(", ")],
+    ["Lecture", it.vr || "", "read"], ["Tableau", it.b || ""], ["Texte", it.txt ? "« " + it.txt.slice(0, 200) + (it.txt.length > 200 ? "… »" : " »") : "", "quote"]].filter(r => r[1]);
   body.innerHTML = `<img src="${esc(it.full)}"><h2></h2>
-    <div class="meta">${it.c ? `<span class="sw" style="background:${esc(it.c)}"></span>${esc(it.c)}` : ""}</div>
-    <div class="meta" id="sStyle"></div><div class="meta" id="sMood"></div><div class="meta" id="sDev"></div><div class="meta" id="sDevR"></div><div class="meta" id="sBoard"></div><div class="meta" id="sTxt"></div>
+    ${pal.length ? `<div class="pal">${pal.map(h => `<span style="background:${esc(h)}" data-hex="${esc(h)}" title="${esc(h)}"></span>`).join("")}</div>` : ""}
+    <dl>${rows.map(r => `<dt>${esc(r[0])}</dt><dd${r[2] ? ` class="${r[2]}"` : ""}>${esc(r[1])}</dd>`).join("")}</dl>
     <div class="row"><a href="${esc(it.o)}">Ouvrir dans Obsidian</a>${/^https?:/.test(it.src) ? `<a href="${esc(it.src)}" target="_blank" rel="noopener">Source</a>` : ""}
     ${f ? `<button id="sFam">Famille : ${esc(f.label)}</button>` : ""}<button id="sPick"></button><button id="sSim">Plus comme ça</button><button id="sTag">Même style</button><button id="sDel">Supprimer</button></div>`;
   const im = body.querySelector("img"); im.onerror = () => { im.onerror = null; im.src = it.img; };
   im.title = "Agrandir"; im.onclick = () => openLightbox(im.currentSrc || im.src, it.t);
   body.querySelector("h2").textContent = it.t;
-  $("sStyle").textContent = it.s.length ? "Style : " + it.s.join(", ") : "";
-  $("sMood").textContent = it.m.length ? "Ambiance : " + it.m.join(", ") : "";
-  $("sDev").textContent = (it.v || []).length ? "Procédés : " + it.v.join(", ") : "";
-  $("sDevR").textContent = it.vr ? "→ " + it.vr : "";
-  $("sBoard").textContent = it.b ? "Tableau : " + it.b : "";
-  $("sTxt").textContent = it.txt ? "« " + it.txt.slice(0, 200) + (it.txt.length > 200 ? "… »" : " »") : "";
+  body.querySelectorAll(".pal span").forEach(sw => sw.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(sw.dataset.hex).then(() => toast(tr("Copié") + " " + sw.dataset.hex, false), () => {}); });
   const sp = $("sPick"), upd = () => sp.textContent = picked.has(it.i) ? "Retirer du moodboard" : "Ajouter au moodboard";
   upd(); sp.onclick = () => { togglePick(it); upd(); render(); };
   $("sDel").onclick = () => { $("side").classList.remove("open"); del([it]).catch(err => toast("Échec : " + err.message, false)); };
