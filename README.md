@@ -42,7 +42,7 @@ flowchart LR
 
 Three doors in, one pipeline:
 
-1. **Extension** (`extension/`, Chrome/Brave MV3, loaded unpacked): right-click an image. The extension fetches the bytes itself, in the page with your cookies, and posts them to the local receiver. If the bytes cannot be read it saves the note display-only (remote URL embedded, nothing downloaded).
+1. **Extension** (`extension/`, Chrome/Brave MV3, loaded unpacked): right-click an image, or right-click anywhere > **Capturer cette page dans Wiki Inspi** (shortcut Alt+Shift+S, editable in `chrome://extensions/shortcuts`) to save the visible part of the tab as a picture whose source is the page address. Both also exist as **… dans un tableau** submenus listing your tableaux (plus **Nouveau tableau…**), so a capture lands directly in one; the list refreshes from the receiver every minute at most. The extension fetches the bytes itself, in the page with your cookies, and posts them to the local receiver. If the bytes cannot be read it saves the note display-only (remote URL embedded, nothing downloaded).
 2. **Obsidian Web Clipper** templates (`clipper/`): generic, Pinterest, Are.na, Wikimedia Commons. The enricher downloads the image later.
 3. **Drop folder**: put an image in `~/Inspi Drop`, a launchd watcher files it.
 
