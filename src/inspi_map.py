@@ -20,6 +20,7 @@ import networkx as nx
 import inspi_facets as F
 import inspi_saved as SV
 import inspi_vision as VI
+import inspi_tableaux as TB
 import inspilib as L
 
 FIELDS = {  # field -> weight in the similarity
@@ -244,6 +245,7 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
                 "v": _list(fm.get("visual_devices"))[:3],
                 "vr": str(fm.get("device_reading") or ""),
                 "src": str(fm.get("source_url") or ""),
+                "tb": TB.of_note(fm),
                 "o": "obsidian://open?vault="
                 + _q(vault_name)
                 + "&file="
@@ -261,7 +263,7 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
                 "i": len(notes) + j, "t": n["title"][:120], "img": t,
                 "full": "../../" + str(n["image"].relative_to(vault)), "f": -2, "fa": {}, "r": n["rel"], "d": int(n["path"].stat().st_mtime),
                 "c": "", "b": str(n["fm"].get("pinterest_board") or ""), "s": [], "m": [],
-                "src": str(n["fm"].get("source_url") or ""),
+                "src": str(n["fm"].get("source_url") or ""), "tb": TB.of_note(n["fm"]),
                 "o": "obsidian://open?vault=" + _q(vault_name) + "&file=" + _q(n["rel"][:-3]),
             })
     keep = {it["i"] for it in items}
@@ -286,7 +288,12 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
         vecs_px.append(VI.vector(row))
     for it, nb in zip(items, VI.neighbours(vecs_px)):
         it["vn"] = [[items[j]["i"], s] for j, s in nb]
-    data = {"items": items, "edges": edges, "families": families, "dups": dup_groups(items, paths)}
+    tabs = TB.all_names(vault)
+    for it in items:
+        for t in it.get("tb", []):
+            if t.casefold() not in {x.casefold() for x in tabs}:
+                tabs.append(t)
+    data = {"items": items, "edges": edges, "families": families, "dups": dup_groups(items, paths), "tableaux": tabs}
     with SV.write_lock(vault):
         tmp = out / "data.js.tmp"  # swapped in whole: a reader never sees half a file
         tmp.write_text("window.INSPI=" + json.dumps(data, ensure_ascii=False) + ";")

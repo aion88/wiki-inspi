@@ -1135,15 +1135,15 @@ def _v2_lines(
     ]
 
 
-PASSTHROUGH_KEYS = ("projet", "page_url")  # projet: `inspi import --projet`; page_url: extension captures
+PASSTHROUGH_KEYS = ("projet", "page_url", "tableaux")  # projet: `inspi import --projet`; page_url: extension captures
 
 
 def _passthrough_lines(stub_meta: dict[str, Any]) -> list[str]:
     """Provenance the stub carried that the schema has no slot for (pinterest_*, projet): keep it."""
     return [
-        f"{k}: {_scalar(v)}"
+        f"{k}: {json.dumps(v, ensure_ascii=False) if isinstance(v, list) else _scalar(v)}"
         for k, v in stub_meta.items()
-        if (k.startswith("pinterest_") or k in PASSTHROUGH_KEYS) and v not in (None, "")
+        if (k.startswith("pinterest_") or k in PASSTHROUGH_KEYS) and v not in (None, "", [])
     ]
 
 
