@@ -1,24 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="100 100 824 824">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#232326"/>
-      <stop offset="1" stop-color="#0b0b0c"/>
-    </linearGradient>
-    <linearGradient id="hi" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#e4e4e8"/>
-    </linearGradient>
-    <clipPath id="sq"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
-  </defs>
-  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
-  <rect x="100.5" y="100.5" width="823" height="823" rx="185.5" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="2"/>
-  <g clip-path="url(#sq)">
-    <!-- masonry: 3 staggered columns -->
-    <rect x="262" y="262" width="150" height="230" rx="18" fill="#ffffff" fill-opacity=".16"/>
-    <rect x="262" y="512" width="150" height="250" rx="18" fill="#ffffff" fill-opacity=".30"/>
-    <rect x="437" y="312" width="150" height="270" rx="18" fill="url(#hi)"/>
-    <rect x="437" y="602" width="150" height="160" rx="18" fill="#ffffff" fill-opacity=".16"/>
-    <rect x="612" y="262" width="150" height="170" rx="18" fill="#ffffff" fill-opacity=".30"/>
-    <rect x="612" y="452" width="150" height="310" rx="18" fill="#ffffff" fill-opacity=".16"/>
-  </g>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#000000"/>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="185.5" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="2"/>
+  <rect x="262" y="262" width="150" height="230" rx="18" fill="#3a3a3c"/>
+  <rect x="262" y="512" width="150" height="250" rx="18" fill="#8e8e93"/>
+  <rect x="437" y="312" width="150" height="270" rx="18" fill="#ffffff"/>
+  <rect x="437" y="602" width="150" height="160" rx="18" fill="#3a3a3c"/>
+  <rect x="612" y="262" width="150" height="170" rx="18" fill="#8e8e93"/>
+  <rect x="612" y="452" width="150" height="310" rx="18" fill="#3a3a3c"/>
 </svg>
