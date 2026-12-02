@@ -27,6 +27,7 @@ FIELDS = {  # field -> weight in the similarity
     "movement": 2.5,
     "mood": 2.0,
     "technique": 2.0,
+    "visual_devices": 2.0,
     "tags": 1.5,
     "suggested_mocs": 1.5,
     "pinterest_board": 1.0,

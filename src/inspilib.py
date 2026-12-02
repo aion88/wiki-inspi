@@ -226,6 +226,8 @@ FIELD_WEIGHTS = {  # text-match fields and their weight
     "movement": 2,
     "mood": 2,
     "technique": 2,
+    "visual_devices": 2,
+    "device_reading": 1,
     "subject": 1,
     "why": 1,
     "author": 2,
