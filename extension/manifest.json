@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Wiki Inspi",
-  "version": "0.1.0",
-  "description": "Right-click any image: send it to the Wiki Inspi vault (local receiver).",
+  "version": "0.2.0",
+  "description": "Right-click any image, or capture the visible page: send it to the Wiki Inspi vault (local receiver).",
   "permissions": [
     "contextMenus",
     "scripting",
@@ -24,5 +24,14 @@
   "icons": {
     "48": "icon48.png",
     "128": "icon128.png"
+  },
+  "commands": {
+    "capture-page": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
+      },
+      "description": "Capturer la page visible dans Wiki Inspi"
+    }
   }
 }

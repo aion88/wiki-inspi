@@ -2,9 +2,11 @@
 const DEFAULT_PORT = 18765;
 const MAX_BYTES = 25 * 1024 * 1024;
 const MENU_ID = "wiki-inspi-send";
+const PAGE_MENU_ID = "wiki-inspi-capture-page";
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({ id: MENU_ID, title: "Send to Wiki Inspi", contexts: ["image"] }, () => void chrome.runtime.lastError);
+  chrome.contextMenus.create({ id: PAGE_MENU_ID, title: "Capturer cette page dans Wiki Inspi", contexts: ["all"] }, () => void chrome.runtime.lastError);
 });
 
 function notify(ok, message) {
@@ -142,6 +144,10 @@ async function send(info, tab) {
   if (pinUrl) { fd.append("pinterest", "1"); fd.append("pin_url", pinUrl); }
   if (blob) fd.append("image", blob, "image");
   else if (httpSrc) fd.append("display_only", "1");
+  return postCapture(fd, token, port);
+}
+
+async function postCapture(fd, token, port) {
   let resp;
   try {
     resp = await fetch(`http://127.0.0.1:${port}/capture`, { method: "POST", headers: { Authorization: "Bearer " + token }, body: fd });
@@ -150,6 +156,46 @@ async function send(info, tab) {
   try { js = await resp.json(); } catch (e) {}
   if (!resp.ok || !js.ok) throw new Error(`receiver HTTP ${resp.status}: ${js.error || "unknown"}`);
   return js;
+}
+
+// Visible part of the tab, as a picture, with the page address and title as its source.
+async function sendPage(tab) {
+  const { token, port } = await getConfig();
+  if (!token) throw new Error("no token: open the extension options and pair");
+  const pageUrl = tab.url || "";
+  if (!/^https?:\/\//i.test(pageUrl)) throw new Error("cette page ne peut pas être capturée (" + (pageUrl.split(":")[0] || "inconnue") + ")");
+  let meta = { author: "", site_name: "", page_title: tab.title || "" };
+  try {
+    const [m] = await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, func: pageMetadata });
+    if (m && m.result) meta = m.result;
+  } catch (e) { /* restricted page: keep tab title */ }
+  let dataUrl;
+  try { dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 92 }); }
+  catch (e) { throw new Error("capture impossible : " + (e && e.message || e)); }
+  const blob = await dataUrlToBlob(dataUrl);
+  if (blob.size > MAX_BYTES) throw new Error("capture too large (" + blob.size + " bytes)");
+  const fd = new FormData();
+  fd.append("src_url", "data:");
+  fd.append("page_url", pageUrl);
+  fd.append("page_title", meta.page_title);
+  fd.append("alt", "");
+  fd.append("author", meta.author);
+  fd.append("site_name", meta.site_name);
+  fd.append("image", blob, "page.jpg");
+  return postCapture(fd, token, port);
+}
+
+async function handlePageCapture(tab) {
+  try {
+    const js = await sendPage(tab);
+    const message = (js.status === "duplicate" ? "Déjà enregistrée" : "Page capturée") + " : " + js.note;
+    notify(true, message);
+    return { ok: true, message, result: js };
+  } catch (e) {
+    const message = e && e.message ? e.message : String(e);
+    notify(false, message);
+    return { ok: false, message };
+  }
 }
 
 // Same code path as the context-menu click; also what the e2e tests call.
@@ -169,6 +215,13 @@ async function handleClick(info, tab) {
 }
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId !== MENU_ID || !tab) return;
-  handleClick(info, tab);
+  if (!tab) return;
+  if (info.menuItemId === MENU_ID) handleClick(info, tab);
+  else if (info.menuItemId === PAGE_MENU_ID) handlePageCapture(tab);
+});
+
+chrome.commands.onCommand.addListener((command, tab) => {
+  if (command !== "capture-page") return;
+  if (tab) { handlePageCapture(tab); return; }
+  chrome.tabs.query({ active: true, currentWindow: true }, ([t]) => { if (t) handlePageCapture(t); });
 });
