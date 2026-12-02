@@ -4,10 +4,62 @@ const MAX_BYTES = 25 * 1024 * 1024;
 const MENU_ID = "wiki-inspi-send";
 const PAGE_MENU_ID = "wiki-inspi-capture-page";
 
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({ id: MENU_ID, title: "Send to Wiki Inspi", contexts: ["image"] }, () => void chrome.runtime.lastError);
-  chrome.contextMenus.create({ id: PAGE_MENU_ID, title: "Capturer cette page dans Wiki Inspi", contexts: ["all"] }, () => void chrome.runtime.lastError);
-});
+const IMG_TAB = "wi-img-tab", PAGE_TAB = "wi-page-tab", NEW_TAB = "__new__";
+let menuTabs = [];
+
+// Menus: the two plain entries, then "… dans un tableau" with one item per tableau + "Nouveau tableau…".
+function buildMenus(tabs) {
+  menuTabs = tabs.slice(0, 40);
+  chrome.contextMenus.removeAll(() => {
+    const mk = (o) => chrome.contextMenus.create(o, () => void chrome.runtime.lastError);
+    mk({ id: MENU_ID, title: "Send to Wiki Inspi", contexts: ["image"] });
+    mk({ id: IMG_TAB, title: "Envoyer l'image dans un tableau", contexts: ["image"] });
+    mk({ id: PAGE_MENU_ID, title: "Capturer cette page dans Wiki Inspi", contexts: ["all"] });
+    mk({ id: PAGE_TAB, title: "Capturer la page dans un tableau", contexts: ["all"] });
+    for (const parent of [IMG_TAB, PAGE_TAB]) {
+      const ctx = parent === IMG_TAB ? ["image"] : ["all"];
+      menuTabs.forEach((t, k) => mk({ id: `${parent}::${k}`, parentId: parent, title: t, contexts: ctx }));
+      if (menuTabs.length) mk({ id: `${parent}::sep`, parentId: parent, type: "separator", contexts: ctx });
+      mk({ id: `${parent}::${NEW_TAB}`, parentId: parent, title: "Nouveau tableau…", contexts: ctx });
+    }
+  });
+}
+
+let lastRefresh = 0;
+async function refreshTabs(force = false) {
+  if (!force && Date.now() - lastRefresh < 60000) return;
+  lastRefresh = Date.now();
+  const stored = (await chrome.storage.local.get(["tabs"])).tabs || [];
+  let tabs = stored;
+  try {
+    const { token, port } = await getConfig();
+    if (token) {
+      const r = await fetch(`http://127.0.0.1:${port}/tableaux`, { method: "POST", headers: { Authorization: "Bearer " + token } });
+      const js = await r.json();
+      if (r.ok && js.ok && Array.isArray(js.tableaux)) tabs = js.tableaux.map(String);
+    }
+  } catch (e) { /* receiver down: keep the last known list */ }
+  if (JSON.stringify(tabs) !== JSON.stringify(menuTabs)) { await chrome.storage.local.set({ tabs }); buildMenus(tabs); }
+}
+
+chrome.runtime.onInstalled.addListener(async () => { buildMenus((await chrome.storage.local.get(["tabs"])).tabs || []); refreshTabs(true); });
+chrome.runtime.onStartup.addListener(async () => { buildMenus((await chrome.storage.local.get(["tabs"])).tabs || []); refreshTabs(true); });
+chrome.tabs.onActivated.addListener(() => { refreshTabs(); });
+
+// Ask for a new tableau name inside the page (the service worker has no UI of its own).
+function askName() { const v = prompt("Nom du nouveau tableau Wiki Inspi"); return v ? String(v).trim().slice(0, 60) : ""; }
+async function chooseTab(itemId, tab) {
+  const key = String(itemId).split("::")[1];
+  if (key === NEW_TAB) {
+    try {
+      const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, func: askName });
+      return r && r.result ? [r.result] : null;
+    } catch (e) { throw new Error("impossible de demander un nom sur cette page : crée le tableau dans la galerie"); }
+  }
+  if (!menuTabs.length) menuTabs = (await chrome.storage.local.get(["tabs"])).tabs || []; // worker was asleep
+  const name = menuTabs[Number(key)];
+  return name ? [name] : null;
+}
 
 function notify(ok, message) {
   chrome.notifications.create({
@@ -117,7 +169,7 @@ async function getBytes(info, tab) {
   return blob;
 }
 
-async function send(info, tab) {
+async function send(info, tab, tableaux = []) {
   const { token, port } = await getConfig();
   if (!token) throw new Error("no token: open the extension options and pair");
   const pageUrl = info.pageUrl || tab.url || "";
@@ -141,6 +193,7 @@ async function send(info, tab) {
   fd.append("alt", "");
   fd.append("author", meta.author);
   fd.append("site_name", meta.site_name);
+  if (tableaux.length) fd.append("tableaux", JSON.stringify(tableaux));
   if (pinUrl) { fd.append("pinterest", "1"); fd.append("pin_url", pinUrl); }
   if (blob) fd.append("image", blob, "image");
   else if (httpSrc) fd.append("display_only", "1");
@@ -159,7 +212,7 @@ async function postCapture(fd, token, port) {
 }
 
 // Visible part of the tab, as a picture, with the page address and title as its source.
-async function sendPage(tab) {
+async function sendPage(tab, tableaux = []) {
   const { token, port } = await getConfig();
   if (!token) throw new Error("no token: open the extension options and pair");
   const pageUrl = tab.url || "";
@@ -181,14 +234,16 @@ async function sendPage(tab) {
   fd.append("alt", "");
   fd.append("author", meta.author);
   fd.append("site_name", meta.site_name);
+  if (tableaux.length) fd.append("tableaux", JSON.stringify(tableaux));
   fd.append("image", blob, "page.jpg");
   return postCapture(fd, token, port);
 }
 
-async function handlePageCapture(tab) {
+async function handlePageCapture(tab, tableaux = []) {
   try {
-    const js = await sendPage(tab);
-    const message = (js.status === "duplicate" ? "Déjà enregistrée" : "Page capturée") + " : " + js.note;
+    const js = await sendPage(tab, tableaux);
+    const message = (js.status === "duplicate" ? "Déjà enregistrée" : "Page capturée") + (tableaux.length ? " → " + tableaux.join(", ") : "") + " : " + js.note;
+    if (tableaux.length) refreshTabs(true);
     notify(true, message);
     return { ok: true, message, result: js };
   } catch (e) {
@@ -199,12 +254,13 @@ async function handlePageCapture(tab) {
 }
 
 // Same code path as the context-menu click; also what the e2e tests call.
-async function handleClick(info, tab) {
+async function handleClick(info, tab, tableaux = []) {
   try {
-    const js = await send(info, tab);
+    const js = await send(info, tab, tableaux);
     const remote = js.mode === "remote";
     const message = (js.status === "duplicate" ? "Already saved, source added" : remote
-      ? "saved (display only, image not downloaded)" : "saved") + " : " + js.note;
+      ? "saved (display only, image not downloaded)" : "saved") + (tableaux.length ? " → " + tableaux.join(", ") : "") + " : " + js.note;
+    if (tableaux.length) refreshTabs(true);
     notify(true, message);
     return { ok: true, message, result: js };
   } catch (e) {
@@ -216,8 +272,15 @@ async function handleClick(info, tab) {
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (!tab) return;
-  if (info.menuItemId === MENU_ID) handleClick(info, tab);
-  else if (info.menuItemId === PAGE_MENU_ID) handlePageCapture(tab);
+  const id = String(info.menuItemId);
+  if (id === MENU_ID) handleClick(info, tab);
+  else if (id === PAGE_MENU_ID) handlePageCapture(tab);
+  else if (id.startsWith(IMG_TAB + "::") || id.startsWith(PAGE_TAB + "::")) {
+    chooseTab(id, tab).then(names => {
+      if (!names) return;
+      if (id.startsWith(IMG_TAB)) handleClick(info, tab, names); else handlePageCapture(tab, names);
+    }).catch(e => notify(false, e.message || String(e)));
+  }
 });
 
 chrome.commands.onCommand.addListener((command, tab) => {

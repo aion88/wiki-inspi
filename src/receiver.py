@@ -50,6 +50,7 @@ except Exception:  # pragma: no cover
     Image = None
 
 import config as _config  # noqa: E402
+import inspi_tableaux as TB  # noqa: E402
 
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
 MAX_BODY_BYTES = MAX_IMAGE_BYTES + 256 * 1024  # image + text fields + multipart framing
@@ -260,6 +261,8 @@ def build_note(slug: str, ext: str, sha: str, meta: dict, pin: dict | None, remo
         fm.append(f"image_url: {q(meta['src_url'])}")
     else:
         fm.append(f"thumbnail: {q(f'_attachments/{slug}.{ext}')}")
+    if meta.get("tableaux"):
+        fm.append("tableaux: " + json.dumps(meta["tableaux"], ensure_ascii=True))
     if pin:
         for k in ("board_name", "board_url", "source_link", "pin_id"):
             if pin.get(k):
@@ -301,6 +304,32 @@ def pin_original(cfg: dict, pin_url: str) -> tuple[bytes, dict]:
     return pinlib.fetch_original_bytes(data["image_url"]), data
 
 
+def parse_tableaux(raw: object) -> list[str]:
+    """Extension field `tableaux`: a JSON list of names (anything else is ignored)."""
+    try:
+        val = json.loads(str(raw or "[]"))
+    except ValueError:
+        return []
+    return TB.clean_list(val if isinstance(val, list) else [])
+
+
+def file_tableaux(vault_real: str, rel: str, names: list[str]) -> None:
+    """Remember new names; on a duplicate, add them to the existing note."""
+    if not names:
+        return
+    vault = Path(vault_real)
+    TB.remember(vault, names)
+    if rel:
+        fm, _ = _read_fm(vault / rel)
+        TB.set_note(vault, rel, TB.of_note(fm) + names)
+
+
+def _read_fm(path: Path):
+    import inspilib as _L  # lazy: inspilib reads the config at import
+
+    return _L.read_frontmatter(path)
+
+
 def process_capture(cfg: dict, fields: dict, image: bytes) -> dict:
     vault_real = cfg["_vault_real"]
     raw_src = str(fields.get("src_url", ""))
@@ -312,6 +341,7 @@ def process_capture(cfg: dict, fields: dict, image: bytes) -> dict:
         "alt": clean_line(fields.get("alt"), 500),
         "author": clean_line(fields.get("author"), 200),
         "site_name": clean_line(fields.get("site_name"), 200),
+        "tableaux": parse_tableaux(fields.get("tableaux")),
     }
     display_url = clean_url(raw_src)  # http(s) only: the only thing display-only mode will ever embed
     display_only = fields.get("display_only") in ("1", "true", "True") and bool(display_url)
@@ -347,10 +377,12 @@ def process_capture(cfg: dict, fields: dict, image: bytes) -> dict:
             existing = find_existing_note(vault_real, idx[sha]["note"])
             if existing:
                 append_source(existing, meta)
+                rel = str(existing.relative_to(vault_real))
+                file_tableaux(vault_real, rel, meta["tableaux"])
                 return {
                     "status": "duplicate",
                     "mode": "local",
-                    "note": str(existing.relative_to(vault_real)),
+                    "note": rel,
                     "sha256": sha,
                 }
         slug = f"{slugify(meta['title'] or meta['alt'])}-{sha[:8]}"
@@ -366,6 +398,7 @@ def process_capture(cfg: dict, fields: dict, image: bytes) -> dict:
         rel = str(note.relative_to(vault_real))
         idx[sha] = {"note": rel, "attachment": str(att.relative_to(vault_real))}
         save_index(vault_real, idx)
+        file_tableaux(vault_real, "", meta["tableaux"])
     trigger_enrich(cfg, note)
     return {"status": "created", "mode": "local", "note": rel, "sha256": sha}
 
@@ -381,8 +414,9 @@ def process_remote(cfg: dict, meta: dict, url: str) -> dict:
             existing = find_existing_note(vault_real, idx[key]["note"])
             if existing:
                 append_source(existing, meta)
-                return {"status": "duplicate", "mode": "remote",
-                        "note": str(existing.relative_to(vault_real))}
+                rel = str(existing.relative_to(vault_real))
+                file_tableaux(vault_real, rel, meta["tableaux"])
+                return {"status": "duplicate", "mode": "remote", "note": rel}
         slug = f"{slugify(meta['title'] or meta['alt'])}-{key[4:12]}"
         for n in range(1, 1000):
             s = slug if n == 1 else f"{slug}-{n}"
@@ -396,6 +430,7 @@ def process_remote(cfg: dict, meta: dict, url: str) -> dict:
         rel = str(note.relative_to(vault_real))
         idx[key] = {"note": rel, "attachment": ""}
         save_index(vault_real, idx)
+        file_tableaux(vault_real, "", meta["tableaux"])
     trigger_enrich(cfg, note)
     return {"status": "created", "mode": "remote", "note": rel}
 
@@ -519,6 +554,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._pair()
         if self.path == "/health":  # POST: Brave sends no Origin on an extension GET
             return self.do_GET()
+        if self.path == "/tableaux":  # names for the extension's "… dans un tableau" menus
+            if self._gate():
+                self._send(200, {"ok": True, "tableaux": TB.all_names(Path(self.cfg["_vault_real"]))})
+            return
         if self.path != "/capture":
             return self._refuse(404, "not-found")
         if not self._gate():
