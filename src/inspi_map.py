@@ -34,7 +34,7 @@ FIELDS = {  # field -> weight in the similarity
     "domain": 0.5,
 }
 K = 8
-THUMB = 220
+THUMB = 900  # wall columns reach ~550 css px; 900 px stays sharp on Retina without loading originals
 
 
 def _list(v):
@@ -183,15 +183,15 @@ def dup_groups(items, paths):
 def thumb(src: Path, out_dir: Path) -> str | None:
     from PIL import Image
 
-    h = hashlib.sha1(str(src).encode()).hexdigest()[:16]
+    h = hashlib.sha1(f"{src}|{THUMB}".encode()).hexdigest()[:16]  # size in the key: a new THUMB rebuilds
     dest = out_dir / f"{h}.jpg"
     if not dest.exists() or dest.stat().st_mtime < src.stat().st_mtime:
         try:
             with Image.open(src) as im:
                 im.seek(0)
                 im = im.convert("RGB")
-                im.thumbnail((THUMB, THUMB * 2))
-                im.save(dest, "JPEG", quality=78)
+                im.thumbnail((THUMB, THUMB * 3), Image.Resampling.LANCZOS)
+                im.save(dest, "JPEG", quality=86, optimize=True, progressive=True)
         except Exception:
             return None
     return f"thumbs/{dest.name}"
