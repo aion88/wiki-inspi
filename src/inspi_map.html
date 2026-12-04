@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wiki Inspi</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22100 100 824 824%22%3E%3Crect x=%22100%22 y=%22100%22 width=%22824%22 height=%22824%22 rx=%22186%22 fill=%22%23000000%22/%3E%3Crect x=%22100.5%22 y=%22100.5%22 width=%22823%22 height=%22823%22 rx=%22185.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-opacity=%22.12%22 stroke-width=%222%22/%3E%3Crect x=%22262%22 y=%22262%22 width=%22150%22 height=%22230%22 rx=%2218%22 fill=%22%233a3a3c%22/%3E%3Crect x=%22262%22 y=%22512%22 width=%22150%22 height=%22250%22 rx=%2218%22 fill=%22%238e8e93%22/%3E%3Crect x=%22437%22 y=%22312%22 width=%22150%22 height=%22270%22 rx=%2218%22 fill=%22%23ffffff%22/%3E%3Crect x=%22437%22 y=%22602%22 width=%22150%22 height=%22160%22 rx=%2218%22 fill=%22%233a3a3c%22/%3E%3Crect x=%22612%22 y=%22262%22 width=%22150%22 height=%22170%22 rx=%2218%22 fill=%22%238e8e93%22/%3E%3Crect x=%22612%22 y=%22452%22 width=%22150%22 height=%22310%22 rx=%2218%22 fill=%22%233a3a3c%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a0a0b">
 <style>
 :root{--bg:#121214;--panel:#1c1c20;--ink:#ececef;--mute:#8a8a94;--line:#2c2c33;--acc:#d9b98c}
 *{box-sizing:border-box}
@@ -28,9 +30,13 @@ input[type=search]{flex:1;min-width:160px;max-width:340px;background:var(--panel
 canvas{display:block;width:100%;height:100%;cursor:grab}
 canvas.drag{cursor:grabbing}
 #hint{position:fixed;left:16px;bottom:12px;color:var(--mute);font-size:12px;pointer-events:none}
-#side{position:fixed;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .2s;z-index:10;overflow:auto;padding:16px}
+#side{position:fixed;top:0;right:0;bottom:0;width:min(clamp(380px,40vw,720px),100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .2s;z-index:10;overflow:auto;padding:16px}
 #side.open{transform:none}
-#side img{width:100%;border-radius:6px;display:block}
+#side img{width:100%;max-height:70vh;object-fit:contain;background:var(--bg);border-radius:6px;display:block;cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(8,8,10,.94);cursor:zoom-out;padding:24px}
+#lb.open{display:flex}
+#lb img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#lb small{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);color:var(--mute);font-size:12px}
 #side h2{font-size:15px;margin:12px 0 6px}
 #side .meta{color:var(--mute);font-size:12px;margin:4px 0}
 #side .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -80,13 +86,127 @@ canvas.drag{cursor:grabbing}
 .srow button,.crow button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
 .chip.saved{border-style:dashed}
 .chip .x{margin-left:4px;color:var(--mute);cursor:pointer}
+
+/* ===== DA « less is more » : sombre, linéale, images d'abord ===== */
+:root{--bg:#0a0a0b;--panel:#141416;--ink:#f5f5f7;--mute:#86868b;--line:rgba(255,255,255,.08);--acc:#f5f5f7;--glass:rgba(22,22,24,.72)}
+html,body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+header{gap:18px;padding:14px 28px;background:rgba(10,10,11,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:none}
+h1{font:500 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:-.02em;margin-right:6px}
+.tabs{display:flex;gap:2px}
+.tabs button{background:none;border:none;color:var(--mute);padding:6px 10px;border-radius:8px;font-weight:400}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:none;color:var(--ink)}
+input[type=search]{max-width:420px;background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:10px;padding:8px 12px;transition:border-color .15s,background .15s}
+input[type=search]:focus{outline:none;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.14)}
+input[type=search]::placeholder{color:var(--mute)}
+.count{font-variant-numeric:tabular-nums;font-size:12px}
+#sort{background:none;border:none;color:var(--mute);padding:6px 4px;cursor:pointer}
+#sort:hover{color:var(--ink)}
+#fbtn{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 14px;font-weight:400}
+#fbtn:hover{border-color:rgba(255,255,255,.2)}
+#fams{gap:4px;padding:2px 28px 14px;border-bottom:none;scrollbar-width:none}
+#fams::-webkit-scrollbar{display:none}
+.chip{background:none;border:1px solid transparent;color:var(--mute);padding:5px 10px;font-size:12px;font-weight:400;transition:color .15s,background .15s}
+.chip:hover{color:var(--ink)}
+.chip.on{background:rgba(255,255,255,.1);color:var(--ink)}
+.chip i{font-variant-numeric:tabular-nums;color:inherit;opacity:.5}
+.chip.on i{color:inherit}
+.dot{width:7px;height:7px}
+#filters{background:transparent;border-bottom:1px solid var(--line);padding:4px 28px 14px}
+.frow b{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+#wall{columns:5 280px;column-gap:8px;padding:4px 28px 120px}
+.card{margin:0 0 8px;border-radius:4px;background:#111113}
+.card img{transition:opacity .2s}
+.card span{padding:28px 12px 10px;font-size:12px;font-weight:400;letter-spacing:-.005em;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.card .pick,.card .del{width:28px;height:28px;border:none;background:rgba(20,20,22,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:15px;line-height:28px;top:8px}
+.card .pick{left:8px}.card .del{right:8px}
+.card .del:hover{background:#ff453a}
+.card.sel{outline:2px solid var(--ink);outline-offset:-2px}
+.card.sel .pick{background:var(--ink);color:#000}
+#side{width:min(clamp(400px,42vw,760px),100%);background:rgba(16,16,18,.92);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-left:1px solid var(--line);padding:56px 32px 40px}
+#side img{border-radius:6px;background:#000;max-height:62vh}
+#close{top:14px!important;right:16px!important;width:32px;height:32px;border-radius:50%!important;background:rgba(255,255,255,.08)!important;color:var(--ink)!important;font-size:16px!important;padding:0!important}
+#side h2{font:500 21px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;letter-spacing:-.022em;margin:24px 0 18px}
+#side .pal{display:flex;gap:6px;margin:0 0 20px}
+#side .pal span{width:28px;height:28px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:copy;position:relative}
+#side .pal span:hover::after{content:attr(data-hex);position:absolute;top:34px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mute);white-space:nowrap}
+#side dl{display:grid;grid-template-columns:96px 1fr;gap:10px 16px;margin:0 0 8px;font-size:13px}
+#side dt{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+#side dd{margin:0;color:var(--ink)}
+#side dd.read{color:#d1d1d6;line-height:1.5}
+#side dd.quote{color:var(--mute);font-style:italic}
+#side .row{gap:8px;margin-top:28px}
+#side a,#side button{background:rgba(255,255,255,.07);border:none;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:400;color:var(--ink);transition:background .15s}
+#side a:hover,#side button:hover{background:rgba(255,255,255,.14)}
+#side #sPick{background:var(--ink);color:#000}
+#side #sDel{color:#ff6961}
+#bar{background:var(--glass);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border:1px solid var(--line);border-radius:16px;padding:10px 12px;bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#bar input,#bar select{background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:10px;padding:8px 10px}
+#bar button{background:var(--ink);color:#000;border-radius:999px;padding:8px 16px;font-weight:500}
+#bar button.alt{background:rgba(255,255,255,.08);color:var(--ink);border:none}
+#bar a{color:var(--ink)}
+#toast{background:var(--glass);color:var(--ink);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:999px;padding:10px 16px;top:76px}
+#toast button{color:#64d2ff}
+#simbar{padding:0 28px 10px}
+#simbar button,.grp .gh button,#dupall,.srow button,.crow button{background:rgba(255,255,255,.07);border:none;border-radius:999px;padding:6px 12px}
+.grp{background:#111113;border-color:var(--line);border-radius:10px}
+#hint{left:28px;bottom:20px}
+#lb{background:rgba(0,0,0,.96)}
+#lb img{box-shadow:none;border-radius:4px}
+#wall{transition:margin-right .2s}
+body:has(#side.open) #wall,body:has(#side.open) #simbar{margin-right:min(clamp(400px,42vw,760px),100%)}
+body:has(#side.open) #bar{left:calc((100% - min(clamp(400px,42vw,760px),100%)) / 2)}
+#side .nav{position:absolute;top:14px;left:20px;display:flex;gap:6px}
+#side .nav button{width:32px;height:32px;padding:0;border-radius:50%;font-size:15px;line-height:32px}
+
+/* tableaux + survol adouci */
+.card span{padding:72px 14px 12px;background:linear-gradient(to top,rgba(0,0,0,.58) 0%,rgba(0,0,0,.46) 18%,rgba(0,0,0,.3) 40%,rgba(0,0,0,.14) 64%,rgba(0,0,0,.04) 84%,transparent 100%);transition:opacity .25s ease}
+.card .save{position:absolute;top:8px;right:44px;height:28px;padding:0 12px;border:none;border-radius:999px;background:rgba(20,20,22,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:400 12px/28px inherit;font-family:inherit;opacity:0;cursor:pointer;z-index:2;transition:background .15s}
+.card:hover .save{opacity:1}
+.card .save:hover{background:var(--ink);color:#000}
+.card .save.has{opacity:1;background:rgba(245,245,247,.92);color:#000}
+.sep{color:var(--mute);opacity:.5;padding:0 6px;align-self:center;font-size:12px;white-space:nowrap}
+.chip.tab{color:var(--ink)}
+.chip.tab:not(.on){color:#c7c7cc}
+.chip.newtab{color:var(--mute);border:1px dashed var(--line)}
+#tmenu{position:fixed;z-index:40;width:260px;max-height:60vh;overflow:auto;background:rgba(28,28,30,.92);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 16px 50px rgba(0,0,0,.55);display:none}
+#tmenu.open{display:block}
+#tmenu .h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:6px 8px 4px}
+#tmenu button{display:flex;width:100%;align-items:center;gap:8px;background:none;border:none;color:var(--ink);font:inherit;font-size:13px;padding:7px 8px;border-radius:8px;cursor:pointer;text-align:left}
+#tmenu button:hover{background:rgba(255,255,255,.08)}
+#tmenu button b{width:16px;font-weight:400;color:var(--ink)}
+#tmenu button em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mute)}
+#tmenu input{width:100%;margin-top:6px;background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:8px;padding:8px 10px;color:var(--ink);font:inherit;font-size:13px}
+#tmenu input:focus{outline:none;border-color:rgba(255,255,255,.16)}
+
+/* Taxonomie */
+#taxo{display:none;position:fixed;left:0;right:0;bottom:0;top:0;z-index:1}
+#taxo canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#taxo canvas.drag{cursor:grabbing}
+#taxo .thint{position:absolute;left:28px;bottom:20px;color:var(--mute);font-size:11px;pointer-events:none;letter-spacing:.01em}
+#taxo .ttip{position:absolute;pointer-events:none;max-width:320px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;color:var(--ink);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+#taxo .ttip.on{opacity:1;transform:none}
+#taxo .tcard{position:absolute;left:24px;top:20px;width:340px;max-height:calc(100% - 80px);overflow:auto;background:var(--glass);backdrop-filter:saturate(180%) blur(28px);-webkit-backdrop-filter:saturate(180%) blur(28px);border:1px solid var(--line);border-radius:18px;padding:20px;opacity:0;transform:translateX(-8px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+#taxo .tcard.on{opacity:1;transform:none;pointer-events:auto}
+#taxo .tcard .fam{display:flex;gap:8px;align-items:center;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#taxo .tcard .fam span{width:8px;height:8px;border-radius:50%}
+#taxo .tcard h3{font:500 22px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;margin:10px 0 8px}
+#taxo .tcard .def{color:#d1d1d6;font-size:13px;line-height:1.5;margin:0 0 14px}
+#taxo .tcard .n{font-size:11px;color:var(--mute);margin-bottom:10px}
+#taxo .tcard .read{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:none;color:#d1d1d6;font:inherit;font-size:12px;line-height:1.45;text-align:left;padding:8px;border-radius:10px;cursor:pointer}
+#taxo .tcard .read:hover{background:rgba(255,255,255,.06)}
+#taxo .tcard .read img{width:44px;height:44px;object-fit:cover;border-radius:4px;flex:none}
+#taxo .tcard .row{display:flex;gap:8px;margin-top:14px}
+#taxo .tcard .row button{background:rgba(255,255,255,.08);border:none;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;cursor:pointer}
+#taxo .tcard .row .go{background:var(--ink);color:#000}
+@media (max-width:700px){header,#fams,#wall,#filters,#simbar{padding-left:14px;padding-right:14px}}
 </style>
 </head>
 <body>
 <header>
   <h1>Wiki Inspi</h1>
-  <div class="tabs"><button id="tWall" class="on">Mur</button> <button id="tGraph">Familles</button></div>
-  <input id="q" type="search" placeholder="Chercher : titre, style, ambiance, tableau, texte dans l'image">
+  <div class="tabs"><button id="tWall" class="on">Mur</button> <button id="tGraph">Taxonomie</button></div>
+  <input id="q" type="search" placeholder="Rechercher un style, une ambiance, un mot…" title="Chercher : titre, style, ambiance, procédé, tableau, texte dans l'image">
   <span class="count" id="count"></span>
   <select id="sort" title="Trier"><option value="new">Plus récentes</option><option value="old">Plus anciennes</option><option value="color">Par couleur</option><option value="title">Par titre</option><option value="board">Par tableau</option><option value="fam">Par famille</option></select>
   <button id="fbtn" class="chip">Filtres</button>
@@ -111,7 +231,7 @@ const EN_EXACT = {
   "Les images pas encore classées n'ont pas de couleur : elles sortent de ce filtre.": "Images not classified yet have no color: this filter leaves them out.",
   "Enregistrer cette recherche": "Save this search", "nom de la recherche": "search name", "Tableau qui se remplit tout seul": "Board that fills itself",
   "Enregistrer": "Save", "Recherches :": "Searches:", "Retirer cette recherche": "Remove this search", "Recherche enregistrée": "Search saved",
-  "Chercher : titre, style, ambiance, tableau, texte dans l'image": "Search: title, style, mood, board, text in the picture", "Nouveau moodboard": "New moodboard", "Créer le moodboard": "Create moodboard",
+  "Chercher : titre, style, ambiance, procédé, tableau, texte dans l'image": "Search: title, style, mood, device, board, text in the picture", "Rechercher un style, une ambiance, un mot…": "Search a style, a mood, a word…", "Palette": "Palette", "Procédés": "Devices", "Lecture": "Reading", "Texte": "Text", "Copié": "Copied", "Enregistrer": "Save", "Enregistrer dans…": "Save to…", "Tableaux": "Boards", "Taxonomie": "Taxonomy", "Tableau Pinterest": "Pinterest board", "Suggérés": "Suggested", "suggéré": "suggested", "Nouveau tableau…": "New board…", "+ Tableau": "+ Board", "Familles auto": "Auto families", "Nom du nouveau tableau": "New board name", "Nouveau moodboard": "New moodboard", "Créer le moodboard": "Create moodboard",
   "Ajouter": "Add", "Vider la sélection": "Clear selection", "Tout sélectionner": "Select all", "Retour au mur": "Back to the wall",
   "Annuler": "Undo", "Supprimer": "Delete", "Ouvrir dans Obsidian": "Open in Obsidian", "Retirer du moodboard": "Remove from moodboard",
   "Ajouter au moodboard": "Add to moodboard", "Effacer les filtres": "Clear filters", "Toutes": "All", "Doublons": "Duplicates",
@@ -146,7 +266,7 @@ const EN_RE = [
   [/^Mettre (\d+) copies identiques à la corbeille du vault \? \(réversible\)$/, "Move $1 identical copies to the vault trash? (reversible)"],
   [/^Identiques · (\d+) images$/, "Identical · $1 images"], [/^Très proches, à vérifier · (\d+) images$/, "Very close, check first · $1 images"],
   [/^Famille : (.*)$/, "Family: $1"], [/^Ajouter à : (.*)$/, "Add to: $1"], [/^Style : (.*)$/, "Style: $1"],
-  [/^Ambiance : (.*)$/, "Mood: $1"], [/^Tableau : (.*)$/, "Board: $1"], [/^(\d+) ajoutée\(s\)$/, "$1 added"],
+  [/^Ambiance : (.*)$/, "Mood: $1"], [/^Procédés : (.*)$/, "Visual devices: $1"], [/^Tableau : (.*)$/, "Board: $1"], [/^(\d+) ajoutée\(s\)$/, "$1 added"],
   [/^, (\d+) déjà dedans$/, ", $1 already in"], [/^Échec : un moodboard de ce nom existe déjà.*$/, "Failed: a moodboard with this name already exists: use Add to, or pick another name"], [/^Échec : (.*)$/, "Failed: $1"],
 ];
 function tr(t) {
@@ -180,7 +300,8 @@ if (LANG !== "fr") {
 const D = window.INSPI, items = D.items, famById = {};
 const hue = i => `hsl(${(i * 137.508) % 360} 55% 62%)`;
 D.families.forEach((f, k) => { f.color = hue(k); famById[f.id] = f; });
-let fam = null, query = "", mode = "wall";
+let fam = null, tab = null, dev = null, query = "", mode = "wall";
+let TABS = (D.tableaux || []).slice();
 const FACETS = [["ty", "Type"], ["te", "Technique"], ["su", "Ce que ça montre"], ["co", "Couleur"], ["tp", "Température"]];
 const SW = { "Noir": "#111", "Blanc & crème": "#f3eee2", "Gris": "#8a8a8a", "Brun": "#6d4c41", "Beige": "#d9c7a3", "Rouge": "#d32f2f", "Orange": "#f57c00", "Jaune": "#fdd835", "Vert": "#388e3c", "Bleu": "#1e66d0", "Violet": "#7b3fa0", "Rose": "#ec6fa0" };
 const sel = Object.fromEntries(FACETS.map(([k]) => [k, new Set()]));
@@ -241,6 +362,8 @@ const $ = id => document.getElementById(id);
 function matches(it) {
   if (gone.has(it.i)) return false;
   if (fam !== null && it.f !== fam) return false;
+  if (tab !== null && !(it.tb || []).some(t => t.toLowerCase() === tab.toLowerCase())) return false;
+  if (dev !== null && !(it.v || []).includes(dev)) return false;
   if (!facetOk(it)) return false;
   if (pickColor && !F_.colorOk(it, pickColor, tol)) return false;
   return F_.queryOk(it, query, famById[it.f]?.label || "");
@@ -304,12 +427,43 @@ function chips() {
   const nav = $("fams"); nav.innerHTML = "";
   const all = document.createElement("button");
   all.className = "chip" + (fam === null ? " on" : ""); all.innerHTML = `Toutes <i>${items.length}</i>`;
-  all.onclick = () => { fam = null; render(); }; nav.appendChild(all);
+  all.className = "chip" + (fam === null && tab === null && dev === null ? " on" : "");
+  all.onclick = () => { fam = null; tab = null; dev = null; render(); }; nav.appendChild(all);
+  if (dev !== null) {
+    const b = document.createElement("button"); b.className = "chip on";
+    b.innerHTML = `Procédé : ${esc(window.DEVLABEL ? DEVLABEL(dev) : dev)} <i>×</i>`;
+    b.onclick = () => { dev = null; render(); }; nav.appendChild(b);
+  }
+  TABS.forEach(t => {
+    const n = items.filter(it => !gone.has(it.i) && (it.tb || []).some(x => x.toLowerCase() === t.toLowerCase())).length;
+    const b = document.createElement("button");
+    b.className = "chip tab" + (tab === t ? " on" : "");
+    b.innerHTML = `${esc(t)} <i>${n}</i>`;
+    b.onclick = () => { tab = tab === t ? null : t; fam = null; if (mode !== "wall") setMode("wall"); else render(); };
+    nav.appendChild(b);
+  });
+  const nb = document.createElement("button"); nb.className = "chip newtab"; nb.textContent = "+ Tableau";
+  nb.onclick = e => {
+    e.stopPropagation();
+    const inp = document.createElement("input"); inp.className = "chip newtab"; inp.placeholder = tr("Nom du nouveau tableau");
+    inp.style.cssText = "width:180px;background:rgba(255,255,255,.06);color:var(--ink);outline:none";
+    nb.replaceWith(inp); inp.focus();
+    inp.onblur = () => chips();
+    inp.onkeydown = async ev => {
+      if (ev.key === "Escape") return chips();
+      if (ev.key !== "Enter" || !inp.value.trim()) return;
+      inp.onblur = null;
+      try { await createTab(inp.value.trim()); } catch (err) { toast("Échec : " + err.message, false); }
+      chips();
+    };
+  };
+  nav.appendChild(nb);
+  if (D.families.length) { const sp = document.createElement("span"); sp.className = "sep"; sp.textContent = "Familles auto"; nav.appendChild(sp); }
   D.families.forEach(f => {
     const b = document.createElement("button");
     b.className = "chip" + (fam === f.id ? " on" : "");
     b.innerHTML = `<span class="dot" style="background:${esc(f.color)}"></span>${esc(f.label)} <i>${f.size}</i>`;
-    b.onclick = () => { fam = fam === f.id ? null : f.id; render(); if (mode === "graph" && fam !== null) focusFam(fam); };
+    b.onclick = () => { fam = fam === f.id ? null : f.id; tab = null; render(); if (mode === "graph" && fam !== null) focusFam(fam); };
     nav.appendChild(b);
   });
   const nd = liveDups();
@@ -344,12 +498,14 @@ function chips() {
 let shown = [], drawn = 0;
 const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) more(); }, { rootMargin: "1200px" });
 function card(it) {
-  const c = document.createElement("div"); c.className = "card";
-  c.innerHTML = `<button class="pick" title="Ajouter au moodboard">+</button><button class="del" title="Supprimer (corbeille du vault)">×</button><img loading="lazy" src="${esc(it.img)}" alt=""><span></span>`;
+  const c = document.createElement("div"); c.className = "card"; c.dataset.i = it.i;
+  c.innerHTML = `<button class="pick" title="Ajouter au moodboard">+</button><button class="del" title="Supprimer (corbeille du vault)">×</button><button class="save"></button><img loading="lazy" src="${esc(it.img)}" alt=""><span></span>`;
   c.querySelector("span").textContent = it.t;
   if (picked.has(it.i)) c.classList.add("sel");
   c.querySelector(".pick").onclick = e => { e.stopPropagation(); togglePick(it, c); };
   c.querySelector(".del").onclick = e => { e.stopPropagation(); del([it]).catch(err => toast("Échec : " + err.message, false)); };
+  const sv = c.querySelector(".save"); paintSave(sv, it);
+  sv.onclick = e => { e.stopPropagation(); openTabMenu(it, sv); };
   c.onclick = () => openSide(it);
   return c;
 }
@@ -461,33 +617,130 @@ $("bmake").onclick = async () => {
 function render() {
   $("count").textContent = dupMode ? "doublons" : items.filter(matches).length + " images";
   filters(); chips(); bar();
-  if (mode === "wall") wall(); else draw();
+  if (mode === "wall") wall(); else if (mode === "taxo") { if (window.Taxo) Taxo.refresh(); } else draw();
 }
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[ch]);
 function openSide(it) {
   const f = famById[it.f];
   const body = $("sideBody");
+  const pal = (it.pal && it.pal.length ? it.pal : (it.c ? [it.c] : [])).filter(h => /^#[0-9a-f]{6}$/i.test(h));
+  const rows = [["Style", (it.s || []).join(", ")], ["Ambiance", (it.m || []).join(", ")], ["Procédés", (it.v || []).map(x => window.DEVLABEL ? DEVLABEL(x) : x).join(", ")],
+    ["Tableaux", (it.tb || []).join(", ")], ["Lecture", it.vr || "", "read"], ["Tableau Pinterest", it.b || ""], ["Texte", it.txt ? "« " + it.txt.slice(0, 200) + (it.txt.length > 200 ? "… »" : " »") : "", "quote"]].filter(r => r[1]);
   body.innerHTML = `<img src="${esc(it.full)}"><h2></h2>
-    <div class="meta">${it.c ? `<span class="sw" style="background:${esc(it.c)}"></span>${esc(it.c)}` : ""}</div>
-    <div class="meta" id="sStyle"></div><div class="meta" id="sMood"></div><div class="meta" id="sBoard"></div><div class="meta" id="sTxt"></div>
+    ${pal.length ? `<div class="pal">${pal.map(h => `<span style="background:${esc(h)}" data-hex="${esc(h)}" title="${esc(h)}"></span>`).join("")}</div>` : ""}
+    <dl>${rows.map(r => `<dt>${esc(r[0])}</dt><dd${r[2] ? ` class="${r[2]}"` : ""}>${esc(r[1])}</dd>`).join("")}</dl>
     <div class="row"><a href="${esc(it.o)}">Ouvrir dans Obsidian</a>${/^https?:/.test(it.src) ? `<a href="${esc(it.src)}" target="_blank" rel="noopener">Source</a>` : ""}
-    ${f ? `<button id="sFam">Famille : ${esc(f.label)}</button>` : ""}<button id="sPick"></button><button id="sSim">Plus comme ça</button><button id="sTag">Même style</button><button id="sDel">Supprimer</button></div>`;
+    ${f ? `<button id="sFam">Famille : ${esc(f.label)}</button>` : ""}<button id="sSave">Enregistrer dans…</button><button id="sPick"></button><button id="sSim">Plus comme ça</button><button id="sTag">Même style</button><button id="sDel">Supprimer</button></div>`;
   const im = body.querySelector("img"); im.onerror = () => { im.onerror = null; im.src = it.img; };
+  im.title = "Agrandir"; im.onclick = () => openLightbox(im.currentSrc || im.src, it.t);
   body.querySelector("h2").textContent = it.t;
-  $("sStyle").textContent = it.s.length ? "Style : " + it.s.join(", ") : "";
-  $("sMood").textContent = it.m.length ? "Ambiance : " + it.m.join(", ") : "";
-  $("sBoard").textContent = it.b ? "Tableau : " + it.b : "";
-  $("sTxt").textContent = it.txt ? "« " + it.txt.slice(0, 200) + (it.txt.length > 200 ? "… »" : " »") : "";
+  body.querySelectorAll(".pal span").forEach(sw => sw.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(sw.dataset.hex).then(() => toast(tr("Copié") + " " + sw.dataset.hex, false), () => {}); });
   const sp = $("sPick"), upd = () => sp.textContent = picked.has(it.i) ? "Retirer du moodboard" : "Ajouter au moodboard";
   upd(); sp.onclick = () => { togglePick(it); upd(); render(); };
   $("sDel").onclick = () => { $("side").classList.remove("open"); del([it]).catch(err => toast("Échec : " + err.message, false)); };
   $("sSim").onclick = () => { $("side").classList.remove("open"); showSimilar([it.i], "px"); };
   $("sTag").onclick = () => { $("side").classList.remove("open"); showSimilar([it.i], "tag"); };
   if (f) $("sFam").onclick = () => { fam = f.id; render(); if (mode === "graph") focusFam(f.id); };
+  $("sSave").onclick = e => { e.stopPropagation(); openTabMenu(it, $("sSave")); };
+  sideIt = it;
+  const nav = document.createElement("div"); nav.className = "nav";
+  nav.innerHTML = '<button title="Précédente (←)">‹</button><button title="Suivante (→)">›</button>';
+  nav.children[0].onclick = () => stepSide(-1); nav.children[1].onclick = () => stepSide(1);
+  body.prepend(nav);
   $("side").classList.add("open");
+  const c = document.querySelector(`.card[data-i="${it.i}"]`); if (c) c.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
+let sideIt = null;
+function stepSide(d) {
+  if (!sideIt || !shown || !shown.length) return;
+  const k = shown.findIndex(x => x.i === sideIt.i);
+  const n = shown[(k + d + shown.length) % shown.length];
+  if (n) { if (shown.indexOf(n) >= drawn) more(); openSide(n); }
+}
+document.addEventListener("keydown", e => {
+  if (!$("side").classList.contains("open") || lb.classList.contains("open") || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); stepSide(1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); stepSide(-1); }
+  else if (e.key === "Escape") $("side").classList.remove("open");
+});
 $("close").onclick = () => $("side").classList.remove("open");
+
+/* ---------- tableaux ---------- */
+async function postTab(body) {
+  const r = await fetch("/tableaux", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const js = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(js.error || ("HTTP " + r.status));
+  if (js.all) { const seen = new Set(TABS.map(t => t.toLowerCase())); js.all.forEach(t => { if (!seen.has(t.toLowerCase())) TABS.push(t); }); }
+  return js;
+}
+async function createTab(name) { const js = await postTab({ create: name }); return js.created; }
+async function setTabs(it, list) {
+  const js = await postTab({ note: it.r, tableaux: list });
+  it.tb = js.tableaux || [];
+  document.querySelectorAll(`.card[data-i="${it.i}"] .save`).forEach(b => paintSave(b, it));
+  chips();
+  if (sideIt && sideIt.i === it.i && $("side").classList.contains("open")) openSide(it);
+  if (tab !== null && !it.tb.some(t => t.toLowerCase() === tab.toLowerCase())) render();
+}
+function paintSave(btn, it) {
+  const n = (it.tb || []).length;
+  btn.textContent = n ? (n === 1 ? it.tb[0] : `${n} tableaux`) : "Enregistrer";
+  btn.classList.toggle("has", n > 0);
+}
+function suggestTabs(it) {
+  const score = {}, add = (j, w) => { const o = byI.get(j); (o && o.tb || []).forEach(t => score[t] = (score[t] || 0) + w); };
+  (it.vn || []).slice(0, 12).forEach(([j, s]) => add(j, s));
+  (it.nb || []).slice(0, 12).forEach(([j, s]) => add(j, s));
+  const mine = new Set((it.tb || []).map(t => t.toLowerCase()));
+  return Object.entries(score).filter(([t]) => !mine.has(t.toLowerCase())).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t);
+}
+const tmenu = document.createElement("div"); tmenu.id = "tmenu"; document.body.appendChild(tmenu);
+function closeTabMenu() { tmenu.classList.remove("open"); }
+function openTabMenu(it, anchor) {
+  const has = t => (it.tb || []).some(x => x.toLowerCase() === t.toLowerCase());
+  const sug = suggestTabs(it), rest = TABS.filter(t => !sug.includes(t));
+  tmenu.innerHTML = "";
+  const row = (t, hint) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<b>${has(t) ? "✓" : ""}</b><span></span>${hint ? `<em>${esc(hint)}</em>` : ""}`;
+    b.querySelector("span").textContent = t;
+    b.onclick = async e => {
+      e.stopPropagation();
+      const next = has(t) ? it.tb.filter(x => x.toLowerCase() !== t.toLowerCase()) : [...(it.tb || []), t];
+      try { await setTabs(it, next); openTabMenu(it, anchor); } catch (err) { toast("Échec : " + err.message, false); }
+    };
+    tmenu.appendChild(b);
+  };
+  if (sug.length) { const h = document.createElement("div"); h.className = "h"; h.textContent = "Suggérés"; tmenu.appendChild(h); sug.forEach(t => row(t, "suggéré")); }
+  if (rest.length) { const h = document.createElement("div"); h.className = "h"; h.textContent = "Tableaux"; tmenu.appendChild(h); rest.forEach(t => row(t)); }
+  const inp = document.createElement("input"); inp.placeholder = "Nouveau tableau…";
+  inp.onclick = e => e.stopPropagation();
+  inp.onkeydown = async e => {
+    e.stopPropagation();
+    if (e.key === "Escape") return closeTabMenu();
+    if (e.key !== "Enter" || !inp.value.trim()) return;
+    try { await setTabs(it, [...(it.tb || []), inp.value.trim()]); openTabMenu(it, anchor); } catch (err) { toast("Échec : " + err.message, false); }
+  };
+  tmenu.appendChild(inp);
+  const r = anchor.getBoundingClientRect();
+  tmenu.style.left = Math.max(8, Math.min(innerWidth - 268, r.right - 260)) + "px";
+  tmenu.style.top = Math.min(innerHeight - 80, r.bottom + 6) + "px";
+  tmenu.classList.add("open");
+  if (!TABS.length) inp.focus();
+}
+tmenu.onclick = e => e.stopPropagation();
+document.addEventListener("click", closeTabMenu);
+addEventListener("scroll", closeTabMenu, { passive: true });
+
+/* ---------- full-size view ---------- */
+const lb = document.createElement("div");
+lb.id = "lb"; lb.innerHTML = '<img alt=""><small>Échap ou clic pour fermer</small>';
+document.body.appendChild(lb);
+function openLightbox(src, title) { const i = lb.querySelector("img"); i.src = src; i.alt = title || ""; lb.classList.add("open"); }
+function closeLightbox() { lb.classList.remove("open"); lb.querySelector("img").removeAttribute("src"); }
+lb.onclick = closeLightbox;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && lb.classList.contains("open")) { e.stopImmediatePropagation(); closeLightbox(); } }, true);
 
 /* ---------- graph ---------- */
 const cv = $("cv"), ctx = cv.getContext("2d"), cache = new Map();
@@ -564,21 +817,25 @@ cv.addEventListener("wheel", e => {
 }, { passive: false });
 addEventListener("resize", () => { if (mode === "graph") resize(); });
 
+window.setDevFilter = id => { dev = id; fam = null; tab = null; };
 function setMode(m) {
-  mode = m; $("tWall").classList.toggle("on", m === "wall"); $("tGraph").classList.toggle("on", m === "graph");
+  if (m === "taxo" && !window.Taxo) m = "graph";  // old build without devices.json
+  mode = m; $("tWall").classList.toggle("on", m === "wall"); $("tGraph").classList.toggle("on", m === "graph" || m === "taxo");
   $("wall").style.display = m === "wall" ? "" : "none"; $("graph").style.display = m === "graph" ? "block" : "none";
+  if (window.Taxo) { if (m === "taxo") Taxo.show($("fams").getBoundingClientRect().bottom); else Taxo.hide(); }
   if (m === "graph") { const top = $("fams").getBoundingClientRect().bottom; $("graph").style.top = top + "px"; resize(); if (!view.set) { fit(); view.set = true; } }
   render();
 }
 $("tWall").onclick = () => setMode("wall");
-$("tGraph").onclick = () => setMode("graph");
+$("tGraph").onclick = () => setMode("taxo");
 $("q").oninput = e => { query = e.target.value.trim().toLowerCase(); render(); };
 loadBoards(); loadSaved();
 const voir = /voir=([^&]+)/.exec(location.hash), flags = location.hash.replace(/voir=[^&]*/, "");
 if (voir) { const rel = decodeURIComponent(voir[1]), it = items.find(i => i.r === rel); if (it) setTimeout(() => openSide(it), 0); }
 if (flags.includes("doublons")) dupMode = true;
 if (flags.includes("filtres")) $("filters").classList.add("open");
-if (flags.includes("familles")) setMode("graph"); else render();
+if (flags.includes("familles") || flags.includes("taxonomie")) setTimeout(() => setMode("taxo"), 0); else render();
 </script>
+<script src="inspi_taxo.js"></script>
 </body>
 </html>

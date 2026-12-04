@@ -7,6 +7,7 @@
   inspi board "ferrofluid" --name demo-ferrofluid [same filters]
   inspi map [--no-open]     rebuild the gallery (wall, families, filters) and open it
   inspi serve               run the gallery server on 127.0.0.1 (launchd does this for you)
+  inspi import refs.json --projet acme   queue a JSON list of web references in Inbox/ for classification
 
 Vault: from ~/.config/wiki-inspi/config.json (override: INSPI_VAULT). Library notes only.
 """
@@ -31,13 +32,14 @@ def add_filters(p):
     p.add_argument("--author")
     p.add_argument("--domain")
     p.add_argument("--use-for", dest="use_for")
+    p.add_argument("--projet", help="only notes tagged with this project (set by inspi import --projet)")
     p.add_argument("--limit", type=int, default=20, help="0 = no limit")
     p.add_argument("--vault", default=os.environ.get("INSPI_VAULT", str(L.VAULT)))
 
 
 def run_search(a):
     vault = Path(a.vault)
-    filters = {k: getattr(a, k) for k in ("style", "mood", "technique", "author", "domain", "use_for")}
+    filters = {k: getattr(a, k) for k in ("style", "mood", "technique", "author", "domain", "use_for", "projet")}
     try:
         notes = L.load_notes(vault)
         import inspi_vision
@@ -67,7 +69,23 @@ def main(argv=None):
     b = sub.add_parser("board", help="generate Moodboards/<name>.excalidraw.md")
     add_filters(b)
     b.add_argument("--name", required=True)
+    im = sub.add_parser("import", help="queue a JSON list of web references in Inbox/ for classification")
+    im.add_argument("file", help='JSON file, or "-" for stdin: [{"source_url", "image_url", "title"}...]')
+    im.add_argument("--projet", default="", help="project name kept on each classified note")
+    im.add_argument("--dry-run", action="store_true")
+    im.add_argument("--vault", default=os.environ.get("INSPI_VAULT", str(L.VAULT)))
     a = ap.parse_args(argv)
+
+    if a.cmd == "import":
+        import inspi_import
+
+        try:
+            items = inspi_import.load_items(a.file)
+        except (OSError, ValueError) as e:
+            sys.exit(f"inspi: {e}")
+        rep = inspi_import.run(Path(a.vault), items, a.projet, a.dry_run)
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0
 
     if a.cmd == "doctor":
         import doctor

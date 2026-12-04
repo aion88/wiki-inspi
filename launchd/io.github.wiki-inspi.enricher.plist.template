@@ -2,19 +2,27 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>io.github.wiki-inspi.enricher</string>
-  <key>ProgramArguments</key>
-  <array>
-    <string>/bin/bash</string>
-    <string>@REPO@/scripts/enrich.sh</string>
-  </array>
-  <key>EnvironmentVariables</key>
-  <dict>
-    <key>PYTHON</key><string>@PYTHON@</string>
-    <key>PATH</key><string>@HOME@/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
-  </dict>
-  <key>StartInterval</key><integer>3600</integer>
-  <key>StandardOutPath</key><string>@LOGDIR@/enricher.stdout.log</string>
-  <key>StandardErrorPath</key><string>@LOGDIR@/enricher.stderr.log</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>ENRICH_LIMIT</key>
+		<string>50</string>
+		<key>PATH</key>
+		<string>@HOME@/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+		<key>PYTHON</key>
+		<string>@PYTHON@</string>
+	</dict>
+	<key>Label</key>
+	<string>io.github.wiki-inspi.enricher</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string>
+		<string>@REPO@/scripts/enrich.sh</string>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>@LOGDIR@/enricher.stderr.log</string>
+	<key>StandardOutPath</key>
+	<string>@LOGDIR@/enricher.stdout.log</string>
+	<key>StartInterval</key>
+	<integer>3600</integer>
 </dict>
 </plist>

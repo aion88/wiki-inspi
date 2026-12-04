@@ -430,3 +430,34 @@ class TestExtensionId(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTableaux(Base):
+    def read_fm(self, rel):
+        import inspilib
+        return inspilib.read_frontmatter(self.vault / rel)[0]
+
+    def test_capture_into_tableau_and_list(self):
+        st, js, _ = self.capture({"tableaux": json.dumps(["Typo", "Sites web é"])})
+        self.assertEqual(st, 200, js)
+        self.assertEqual(self.read_fm(js["note"])["tableaux"], ["Typo", "Sites web é"])
+        st, js2, _ = self.req(path="/tableaux", body=b"")
+        self.assertEqual((st, js2["tableaux"]), (200, ["Typo", "Sites web é"]))
+
+    def test_duplicate_adds_tableau_to_existing_note(self):
+        img = make_png((1, 2, 3))
+        _, js, _ = self.capture({"tableaux": json.dumps(["Typo"])}, image=img)
+        _, js2, _ = self.capture({"tableaux": json.dumps(["Logos"])}, image=img)
+        self.assertEqual(js2["status"], "duplicate")
+        self.assertEqual(self.read_fm(js["note"])["tableaux"], ["Typo", "Logos"])
+
+    def test_bad_tableaux_field_is_ignored(self):
+        for raw in ("not json", json.dumps({"a": 1}), json.dumps(['x"\\n---\\nevil: 1'])):
+            st, js, _ = self.capture({"tableaux": raw}, image=make_png((len(raw) % 250, 9, 9)))
+            self.assertEqual(st, 200, js)
+            fm = self.read_fm(js["note"])
+            self.assertNotIn("evil", fm)
+
+    def test_tableaux_list_is_gated(self):
+        self.assertEqual(self.req(path="/tableaux", body=b"", headers={"Origin": "https://evil.com"})[0], 403)
+        self.assertEqual(self.req(path="/tableaux", body=b"", headers={"Authorization": "Bearer nope"})[0], 401)

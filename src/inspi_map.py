@@ -20,6 +20,7 @@ import networkx as nx
 import inspi_facets as F
 import inspi_saved as SV
 import inspi_vision as VI
+import inspi_tableaux as TB
 import inspilib as L
 
 FIELDS = {  # field -> weight in the similarity
@@ -27,13 +28,14 @@ FIELDS = {  # field -> weight in the similarity
     "movement": 2.5,
     "mood": 2.0,
     "technique": 2.0,
+    "visual_devices": 2.0,
     "tags": 1.5,
     "suggested_mocs": 1.5,
     "pinterest_board": 1.0,
     "domain": 0.5,
 }
 K = 8
-THUMB = 220
+THUMB = 900  # wall columns reach ~550 css px; 900 px stays sharp on Retina without loading originals
 
 
 def _list(v):
@@ -182,18 +184,28 @@ def dup_groups(items, paths):
 def thumb(src: Path, out_dir: Path) -> str | None:
     from PIL import Image
 
-    h = hashlib.sha1(str(src).encode()).hexdigest()[:16]
+    h = hashlib.sha1(f"{src}|{THUMB}".encode()).hexdigest()[:16]  # size in the key: a new THUMB rebuilds
     dest = out_dir / f"{h}.jpg"
     if not dest.exists() or dest.stat().st_mtime < src.stat().st_mtime:
         try:
             with Image.open(src) as im:
                 im.seek(0)
                 im = im.convert("RGB")
-                im.thumbnail((THUMB, THUMB * 2))
-                im.save(dest, "JPEG", quality=78)
+                im.thumbnail((THUMB, THUMB * 3), Image.Resampling.LANCZOS)
+                im.save(dest, "JPEG", quality=86, optimize=True, progressive=True)
         except Exception:
             return None
     return f"thumbs/{dest.name}"
+
+
+def thumb_size(path: Path) -> list[int]:
+    from PIL import Image
+
+    try:
+        with Image.open(path) as im:
+            return [im.width, im.height]
+    except Exception:
+        return [1, 1]
 
 
 def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
@@ -240,7 +252,10 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
                 "b": str(fm.get("pinterest_board") or ""),
                 "s": _list(fm.get("style"))[:3],
                 "m": _list(fm.get("mood"))[:3],
+                "v": _list(fm.get("visual_devices"))[:3],
+                "vr": str(fm.get("device_reading") or ""),
                 "src": str(fm.get("source_url") or ""),
+                "tb": TB.of_note(fm),
                 "o": "obsidian://open?vault="
                 + _q(vault_name)
                 + "&file="
@@ -258,7 +273,7 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
                 "i": len(notes) + j, "t": n["title"][:120], "img": t,
                 "full": "../../" + str(n["image"].relative_to(vault)), "f": -2, "fa": {}, "r": n["rel"], "d": int(n["path"].stat().st_mtime),
                 "c": "", "b": str(n["fm"].get("pinterest_board") or ""), "s": [], "m": [],
-                "src": str(n["fm"].get("source_url") or ""),
+                "src": str(n["fm"].get("source_url") or ""), "tb": TB.of_note(n["fm"]),
                 "o": "obsidian://open?vault=" + _q(vault_name) + "&file=" + _q(n["rel"][:-3]),
             })
     keep = {it["i"] for it in items}
@@ -283,7 +298,18 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
         vecs_px.append(VI.vector(row))
     for it, nb in zip(items, VI.neighbours(vecs_px)):
         it["vn"] = [[items[j]["i"], s] for j, s in nb]
-    data = {"items": items, "edges": edges, "families": families, "dups": dup_groups(items, paths)}
+    tabs = TB.all_names(vault)
+    for it in items:
+        for t in it.get("tb", []):
+            if t.casefold() not in {x.casefold() for x in tabs}:
+                tabs.append(t)
+    for it in items:  # thumbnail proportions, for the Taxonomie view (no layout jump while images load)
+        it["wh"] = thumb_size(out / it["img"])
+    try:
+        devices = json.loads(Path(__file__).with_name("devices.json").read_text(encoding="utf-8"))["families"]
+    except (OSError, ValueError, KeyError):
+        devices = []
+    data = {"items": items, "edges": edges, "families": families, "dups": dup_groups(items, paths), "tableaux": tabs, "devices": devices}
     with SV.write_lock(vault):
         tmp = out / "data.js.tmp"  # swapped in whole: a reader never sees half a file
         tmp.write_text("window.INSPI=" + json.dumps(data, ensure_ascii=False) + ";")
@@ -292,6 +318,7 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
             (Path(__file__).with_name("inspi_map.html")).read_text()
         )
         (out / "inspi_filter.js").write_text(Path(__file__).with_name("inspi_filter.js").read_text())
+        (out / "inspi_taxo.js").write_text(Path(__file__).with_name("inspi_taxo.js").read_text())
         fam_labels = {f["id"]: f["label"] for f in families}
         try:
             SV.fill_boards(vault, items, fam_labels, {n["rel"]: n for n in all_notes}, log=True)
