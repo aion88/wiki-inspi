@@ -5,6 +5,9 @@ const MENU_ID = "wiki-inspi-send";
 const PAGE_MENU_ID = "wiki-inspi-capture-page";
 
 const IMG_TAB = "wi-img-tab", PAGE_TAB = "wi-page-tab", NEW_TAB = "__new__";
+// Cosmos blocks the image context menu: these entries (Cosmos pages only) save the element's own image.
+const COS_ID = "wi-cosmos", COS_TAB = "wi-cosmos-tab";
+const COSMOS_PAGES = ["https://www.cosmos.so/*", "https://cosmos.so/*"];
 let menuTabs = [];
 
 // Menus: the two plain entries, then "… dans un tableau" with one item per tableau + "Nouveau tableau…".
@@ -16,11 +19,14 @@ function buildMenus(tabs) {
     mk({ id: IMG_TAB, title: "Enregistrer cette image dans un tableau", contexts: ["image"] });
     mk({ id: PAGE_MENU_ID, title: "Capture d'écran de la page", contexts: ["all"] });
     mk({ id: PAGE_TAB, title: "Capture d'écran dans un tableau", contexts: ["all"] });
-    for (const parent of [IMG_TAB, PAGE_TAB]) {
+    mk({ id: COS_ID, title: "Enregistrer l'image Cosmos", contexts: ["all"], documentUrlPatterns: COSMOS_PAGES });
+    mk({ id: COS_TAB, title: "Enregistrer l'image Cosmos dans un tableau", contexts: ["all"], documentUrlPatterns: COSMOS_PAGES });
+    for (const parent of [IMG_TAB, PAGE_TAB, COS_TAB]) {
       const ctx = parent === IMG_TAB ? ["image"] : ["all"];
-      menuTabs.forEach((t, k) => mk({ id: `${parent}::${k}`, parentId: parent, title: t, contexts: ctx }));
-      if (menuTabs.length) mk({ id: `${parent}::sep`, parentId: parent, type: "separator", contexts: ctx });
-      mk({ id: `${parent}::${NEW_TAB}`, parentId: parent, title: "Nouveau tableau…", contexts: ctx });
+      const more = parent === COS_TAB ? { documentUrlPatterns: COSMOS_PAGES } : {};
+      menuTabs.forEach((t, k) => mk({ id: `${parent}::${k}`, parentId: parent, title: t, contexts: ctx, ...more }));
+      if (menuTabs.length) mk({ id: `${parent}::sep`, parentId: parent, type: "separator", contexts: ctx, ...more });
+      mk({ id: `${parent}::${NEW_TAB}`, parentId: parent, title: "Nouveau tableau…", contexts: ctx, ...more });
     }
   });
 }
@@ -60,6 +66,7 @@ async function chooseTab(itemId, tab) {
   }
   if (!menuTabs.length) menuTabs = (await chrome.storage.local.get(["tabs"])).tabs || []; // worker was asleep
   const name = menuTabs[Number(key)];
+  if (name) chrome.storage.local.set({ lastTab: name }); // the Cosmos shortcut reuses it
   return name ? [name] : null;
 }
 
@@ -272,20 +279,66 @@ async function handleClick(info, tab, tableaux = []) {
   }
 }
 
+// ---- Cosmos: element page (cosmos.so/e/<id>) -> its og:image, asked at 1600 px from the Cosmos CDN.
+const COSMOS_EL = /^https:\/\/(www\.)?cosmos\.so\/e\/\d+/;
+function cosmosElementUrl(info, tab) {
+  for (const u of [info && info.linkUrl, tab && tab.url]) {
+    const m = String(u || "").match(COSMOS_EL);
+    if (m) return m[0];
+  }
+  return "";
+}
+
+async function cosmosImage(elUrl) {
+  const r = await fetch(elUrl, { credentials: "include" });
+  if (!r.ok) throw new Error("page Cosmos HTTP " + r.status);
+  const html = await r.text();
+  const m = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/);
+  if (!m) throw new Error("image Cosmos introuvable sur " + elUrl);
+  const img = m[1].replace(/&amp;/g, "&").split("?")[0];
+  return /^https:\/\/cdn\.cosmos\.so\//.test(img) ? img + "?w=1600" : img;
+}
+
+async function handleCosmos(info, tab, tableaux = []) {
+  const elUrl = cosmosElementUrl(info, tab);
+  if (!elUrl) {
+    const message = "Ouvre l'image dans Cosmos (ou clic droit sur sa vignette), puis réessaie";
+    notify(false, message);
+    return { ok: false, message };
+  }
+  try {
+    const srcUrl = await cosmosImage(elUrl);
+    return handleClick({ srcUrl, pageUrl: elUrl, frameId: 0 }, tab, tableaux);
+  } catch (e) {
+    const message = e && e.message ? e.message : String(e);
+    notify(false, message);
+    return { ok: false, message };
+  }
+}
+
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (!tab) return;
   const id = String(info.menuItemId);
   if (id === MENU_ID) handleClick(info, tab);
   else if (id === PAGE_MENU_ID) handlePageCapture(tab);
-  else if (id.startsWith(IMG_TAB + "::") || id.startsWith(PAGE_TAB + "::")) {
+  else if (id === COS_ID) handleCosmos(info, tab);
+  else if (id.startsWith(IMG_TAB + "::") || id.startsWith(PAGE_TAB + "::") || id.startsWith(COS_TAB + "::")) {
     chooseTab(id, tab).then(names => {
       if (!names) return;
-      if (id.startsWith(IMG_TAB)) handleClick(info, tab, names); else handlePageCapture(tab, names);
+      if (id.startsWith(IMG_TAB)) handleClick(info, tab, names);
+      else if (id.startsWith(COS_TAB)) handleCosmos(info, tab, names);
+      else handlePageCapture(tab, names);
     }).catch(e => notify(false, e.message || String(e)));
   }
 });
 
-chrome.commands.onCommand.addListener((command, tab) => {
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command === "save-cosmos") { // open Cosmos image -> last tableau chosen in a menu
+    const t = tab || (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+    const last = (await chrome.storage.local.get(["lastTab"])).lastTab;
+    if (t) handleCosmos({}, t, last ? [last] : []);
+    return;
+  }
   if (command !== "capture-page") return;
   if (tab) { handlePageCapture(tab); return; }
   chrome.tabs.query({ active: true, currentWindow: true }, ([t]) => { if (t) handlePageCapture(t); });
