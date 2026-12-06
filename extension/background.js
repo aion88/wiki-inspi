@@ -279,7 +279,8 @@ async function handleClick(info, tab, tableaux = []) {
   }
 }
 
-// ---- Cosmos: element page (cosmos.so/e/<id>) -> its og:image, asked at 1600 px from the Cosmos CDN.
+// ---- Cosmos: element page (cosmos.so/e/<id>) -> its og:image, the CDN original as is
+// (a resize parameter turns an animated GIF into a still JPEG and upscales small images).
 const COSMOS_EL = /^https:\/\/(www\.)?cosmos\.so\/e\/\d+/;
 function cosmosElementUrl(info, tab) {
   for (const u of [info && info.linkUrl, tab && tab.url]) {
@@ -295,8 +296,7 @@ async function cosmosImage(elUrl) {
   const html = await r.text();
   const m = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/);
   if (!m) throw new Error("image Cosmos introuvable sur " + elUrl);
-  const img = m[1].replace(/&amp;/g, "&").split("?")[0];
-  return /^https:\/\/cdn\.cosmos\.so\//.test(img) ? img + "?w=1600" : img;
+  return m[1].replace(/&amp;/g, "&").split("?")[0];
 }
 
 async function handleCosmos(info, tab, tableaux = []) {

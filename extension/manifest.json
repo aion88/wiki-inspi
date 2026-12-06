@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Wiki Inspi",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Right-click any image, or capture the visible page: send it to the Wiki Inspi vault (local receiver).",
   "permissions": [
     "contextMenus",
