@@ -52,7 +52,7 @@ def color_dist(it: dict, hexc: str):
 
 
 def _fold(x: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", x) if not unicodedata.combining(c)).lower()
+    return "".join(c for c in unicodedata.normalize("NFD", x) if not "\u0300" <= c <= "\u036f").lower()  # same range as inspi_filter.js
 
 
 def query_ok(it, q, fam_label=""):
