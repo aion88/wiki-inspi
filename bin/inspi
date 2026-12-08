@@ -39,7 +39,7 @@ def run_search(a):
     vault = Path(a.vault)
     filters = {k: getattr(a, k) for k in ("style", "mood", "technique", "author", "domain", "use_for")}
     try:
-        notes = L.load_notes(vault)
+        notes = L.load_notes(vault, ("Library", "Inbox"))
         import inspi_vision
 
         ocr = inspi_vision.load(vault)  # text read in the pictures counts as free text

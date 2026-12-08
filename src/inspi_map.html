@@ -442,6 +442,8 @@ $("bmake").onclick = async () => {
   const tgt = $("btarget").value;
   const raw = tgt || $("bname").value.trim() || [query, ...FACETS.flatMap(([k]) => [...sel[k]])].filter(Boolean).join(" ") || "moodboard";
   const name = tgt || slug(raw) || "moodboard", set = boardSet(), notes = set.map(i => i.r);
+  const filtered = query || fam !== null || pickColor || FACETS.some(([k]) => sel[k].size);
+  if (!picked.size && !filtered) { res.textContent = "Rien de filtré : tape un mot dans la recherche (ex. un tag) ou choisis des images. Le nom seul ne filtre pas."; return; }
   if (!notes.length) { res.textContent = "Aucune image."; return; }
   res.textContent = "Création…";
   try {

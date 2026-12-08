@@ -14,6 +14,7 @@ import contextlib
 import fcntl
 import json
 import math
+import unicodedata
 import re
 import time
 from pathlib import Path
@@ -50,13 +51,18 @@ def color_dist(it: dict, hexc: str):
     return min(ds) if ds else None
 
 
+def _fold(x: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", x) if not unicodedata.combining(c)).lower()
+
+
 def query_ok(it, q, fam_label=""):
-    q = str(q or "").strip().lower()
+    q = _fold(str(q or "")).strip()
     if not q:
         return True
     fv = " ".join(v for vs in (it.get("fa") or {}).values() for v in vs)
     hay = " ".join([it.get("t", ""), it.get("b", ""), " ".join(it.get("s") or []), " ".join(it.get("m") or []),
-                    fv, fam_label or "", it.get("txt", "")]).lower()
+                    " ".join(it.get("tg") or []), fv, fam_label or "", it.get("txt", "")])
+    hay = _fold(hay)
     return all(w in hay for w in q.split())
 
 

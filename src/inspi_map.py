@@ -150,6 +150,8 @@ def dup_groups(items, paths):
     exact = set()
     for it in items:
         p = paths[it["i"]]
+        if p is None:
+            continue
         try:
             sha = hashlib.sha1(p.read_bytes()).hexdigest()
         except OSError:
@@ -174,7 +176,7 @@ def dup_groups(items, paths):
         if len(g) < 2:
             continue
         # keep: classified first, then the biggest file, then the oldest
-        g.sort(key=lambda it: (it["f"] == -2, -paths[it["i"]].stat().st_size, it["d"]))
+        g.sort(key=lambda it: (it["f"] == -2, -(paths[it["i"]].stat().st_size if paths[it["i"]] else 0), it["d"]))
         out.append({"ids": [it["i"] for it in g], "exact": all(it["i"] in exact for it in g)})
     return out
 
@@ -196,11 +198,26 @@ def thumb(src: Path, out_dir: Path) -> str | None:
     return f"thumbs/{dest.name}"
 
 
+def stub_thumb(n: dict, out_dir: Path) -> str:
+    """Card for a clipped page with no picture (Instagram login wall): findable by tag, opens its source."""
+    from PIL import Image, ImageDraw
+
+    h = hashlib.sha1(n["rel"].encode()).hexdigest()[:16]
+    dest = out_dir / f"stub-{h}.jpg"
+    if not dest.exists():
+        im = Image.new("RGB", (THUMB, THUMB), (28, 28, 30))
+        d = ImageDraw.Draw(im)
+        d.rectangle([12, 12, THUMB - 12, THUMB - 12], outline=(90, 90, 96))
+        d.text((24, THUMB // 2 - 6), "sans image", fill=(150, 150, 156))
+        im.save(dest, "JPEG", quality=78)
+    return f"thumbs/{dest.name}"
+
+
 def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
     out = vault / ".wiki-inspi" / "map"
     (out / "thumbs").mkdir(parents=True, exist_ok=True)
     notes = [n for n in L.load_notes(vault) if n["image"]]
-    waiting = [n for n in L.load_notes(vault, ("Inbox",)) if n["image"]]
+    waiting = [n for n in L.load_notes(vault, ("Inbox",)) if n["image"] or n["fm"].get("source_url")]
     feats = [features(n) for n in notes]
     vecs = tfidf(feats)
     labs = [
@@ -233,6 +250,7 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
                 "full": "../../" + str(n["image"].relative_to(vault)),
                 "f": fam_of.get(i, -1),
                 "fa": F.facets(fm),
+                "tg": _list(fm.get("tags")),
                 "nb": g.graph["nb"].get(i, []),
                 "d": int(n["path"].stat().st_mtime),
                 "r": n["rel"],
@@ -252,11 +270,12 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
         x, y = pos[it["i"]]
         it["x"], it["y"] = round(float(x), 4), round(float(y), 4)
     for j, n in enumerate(waiting):
-        t = thumb(n["image"], out / "thumbs")
+        t = thumb(n["image"], out / "thumbs") if n["image"] else stub_thumb(n, out / "thumbs")
         if t:
             items.append({
                 "i": len(notes) + j, "t": n["title"][:120], "img": t,
-                "full": "../../" + str(n["image"].relative_to(vault)), "f": -2, "fa": {}, "r": n["rel"], "d": int(n["path"].stat().st_mtime),
+                "full": ("../../" + str(n["image"].relative_to(vault))) if n["image"] else t,
+                "tg": _list(n["fm"].get("tags")), "f": -2, "fa": {}, "r": n["rel"], "d": int(n["path"].stat().st_mtime),
                 "c": "", "b": str(n["fm"].get("pinterest_board") or ""), "s": [], "m": [],
                 "src": str(n["fm"].get("source_url") or ""),
                 "o": "obsidian://open?vault=" + _q(vault_name) + "&file=" + _q(n["rel"][:-3]),
@@ -271,11 +290,11 @@ def build(vault: Path = L.VAULT, vision_limit: int | None = None) -> Path:
     paths.update({len(notes) + j: n["image"] for j, n in enumerate(waiting)})
     all_notes = notes + waiting
     # pixels and text, read by macOS Vision (cached by sha1; only new pictures are read)
-    VI.fill(vault, [paths[it["i"]] for it in items], limit=vision_limit)
+    VI.fill(vault, [paths[it["i"]] for it in items if paths[it["i"]]], limit=vision_limit)
     vis = VI.load(vault)
     vecs_px = []
     for it in items:
-        sha = VI.sha1(paths[it["i"]]) or ""
+        sha = (VI.sha1(paths[it["i"]]) if paths[it["i"]] else "") or ""
         row = vis.get(sha) or {}
         it["sha"] = sha
         it["txt"] = re.sub(r"\s+", " ", row.get("txt") or "").strip()[:400]

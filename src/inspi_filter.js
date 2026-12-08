@@ -17,12 +17,13 @@
     [it.c, ...(it.pal || [])].forEach(c => { const l = lab(c); if (!l) return; const d = Math.hypot(l[0] - t[0], l[1] - t[1], l[2] - t[2]); if (best === null || d < best) best = d; });
     return best;
   }
+  const fold = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function hay(it, famLabel) {
     const fv = it.fa ? Object.values(it.fa).flat().join(" ") : "";
-    return [it.t, it.b, (it.s || []).join(" "), (it.m || []).join(" "), fv, famLabel || "", it.txt || ""].join(" ").toLowerCase();
+    return fold([it.t, it.b, (it.s || []).join(" "), (it.m || []).join(" "), (it.tg || []).join(" "), fv, famLabel || "", it.txt || ""].join(" "));
   }
   function queryOk(it, q, famLabel) {
-    q = String(q || "").trim().toLowerCase(); if (!q) return true;
+    q = fold(q).trim(); if (!q) return true;
     const h = hay(it, famLabel); return q.split(/\s+/).every(w => h.includes(w));
   }
   function facetsOk(it, facets) {

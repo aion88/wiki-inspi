@@ -1132,6 +1132,22 @@ def _passthrough_lines(stub_meta: dict[str, Any]) -> list[str]:
     ]
 
 
+_DEFAULT_CLIP_TAGS = {"inspi", "clippings", "clipping"}
+
+
+def _merge_user_tags(stub_meta: dict[str, Any], model_tags: list[Any]) -> list[Any]:
+    """Tags typed by hand on the stub (clipper) come first; the model's tags follow. Default clipper tags dropped."""
+    raw = stub_meta.get("tags") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    user = [normalize_tag(t) for t in raw if normalize_tag(t) and normalize_tag(t) not in _DEFAULT_CLIP_TAGS]
+    out: list[Any] = []
+    for t in [*user, *model_tags]:
+        if t not in out:
+            out.append(t)
+    return out
+
+
 def render_note(
     e: Enrichment,
     stub_meta: dict[str, Any],
@@ -1164,7 +1180,7 @@ def render_note(
         f"captured: {stub_meta.get('captured') or today}",
         f"thumbnail: {thumb_rel}",
         f"dominant_colors: {lst(e.dominant_colors)}",
-        f"tags: {lst(e.tags)}",
+        f"tags: {lst(_merge_user_tags(stub_meta, e.tags))}",
         f"domain: {_scalar(e.domain)}",
         f"medium: {_scalar(e.medium)}",
         f"mood: {lst(e.mood)}",
